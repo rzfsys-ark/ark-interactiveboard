@@ -21,6 +21,51 @@
   function $(id) { return document.getElementById(id); }
   function $all(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
 
+  /* ---------- owner login (Manage is hidden from visitors) ---------- */
+  var SESSION_KEY = "ark-owner-session-v1";
+  function hashPw(pw) {
+    var h1 = 0xdeadbeef ^ 42, h2 = 0x41c6ce57 ^ 42;
+    pw = String(pw || "");
+    for (var i = 0; i < pw.length; i++) {
+      var c = pw.charCodeAt(i);
+      h1 = Math.imul(h1 ^ c, 2654435761);
+      h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+  }
+  function isOwner() {
+    try { return localStorage.getItem(SESSION_KEY) === "1"; } catch (e) { return false; }
+  }
+  function applyOwnerVisibility() {
+    var on = isOwner();
+    $all(".manage-only").forEach(function (el) { el.classList.toggle("hidden", !on); });
+    var loginBtn = $("ownerLoginBtn");
+    if (loginBtn) loginBtn.classList.toggle("hidden", on);
+  }
+  function setOwner(on) {
+    try { if (on) localStorage.setItem(SESSION_KEY, "1"); else localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
+    applyOwnerVisibility();
+  }
+  function openLogin() {
+    $("loginModal").classList.remove("hidden");
+    $("loginError").classList.add("hidden");
+    $("loginPw").value = "";
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { $("loginPw").focus(); }, 80);
+  }
+  function closeLogin() {
+    $("loginModal").classList.add("hidden");
+    if ($("manageDrawer").classList.contains("open") || !$("productModal").classList.contains("hidden")) return;
+    document.body.style.overflow = "";
+  }
+  function logoutOwner() {
+    setOwner(false);
+    closeManage();
+    toast("Logged out — Manage is now hidden from everyone.");
+  }
+
   /* ---------- state ---------- */
   var defaults = clone(window.ARK_DEFAULTS || { settings: {}, products: [] });
   var state = loadState();
@@ -30,7 +75,12 @@
       var raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.settings && Array.isArray(parsed.products)) return parsed;
+        if (parsed && parsed.settings && Array.isArray(parsed.products)) {
+          if (!parsed.settings.ownerPasswordHash && defaults.settings) {
+            parsed.settings.ownerPasswordHash = defaults.settings.ownerPasswordHash;
+          }
+          return parsed;
+        }
       }
     } catch (e) { /* fall through to defaults */ }
     return clone(defaults);
@@ -238,6 +288,7 @@
 
   /* ---------- manage panel ---------- */
   function openManage() {
+    if (!isOwner()) { openLogin(); return; }
     renderManageList();
     applySettings();
     $("manageDrawer").classList.add("open");
@@ -253,7 +304,7 @@
   $("closeManage").addEventListener("click", closeManage);
   $("manageScrim").addEventListener("click", closeManage);
   document.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") { closeModal(); closeManage(); }
+    if (e.key === "Escape") { closeModal(); closeManage(); closeLogin(); }
   });
 
   $all(".dtab").forEach(function (tab) {
@@ -358,6 +409,13 @@
 
   $("settingsForm").addEventListener("submit", function (e) {
     e.preventDefault();
+    var newPw = $("sf-newpw").value, confirmPw = $("sf-confirmpw").value;
+    if (newPw || confirmPw) {
+      if (newPw !== confirmPw) { toast("\u26a0 New passwords don't match."); return; }
+      if (newPw.length < 6) { toast("\u26a0 Password must be at least 6 characters."); return; }
+      state.settings.ownerPasswordHash = hashPw(newPw);
+      $("sf-newpw").value = ""; $("sf-confirmpw").value = "";
+    }
     ["businessName", "heroTitle", "heroSubtitle", "whatsappNumber", "phoneDisplay", "email", "address", "hours"].forEach(function (k) {
       state.settings[k] = $("sf-" + k).value.trim();
     });
@@ -398,8 +456,34 @@
   $("resetBtn").addEventListener("click", function () {
     if (confirm("Reset the whole website to the original defaults? Your added products will be removed.")) {
       state = clone(defaults);
-      save(); applySettings(); renderProducts(); renderManageList(); resetProductForm();
+      save(); setOwner(false);
+      applySettings(); renderProducts(); renderManageList(); resetProductForm();
       toast("Website reset to defaults ✓");
+    }
+  });
+
+  /* ---------- login events ---------- */
+  $all("[data-close-login]").forEach(function (b) { b.addEventListener("click", closeLogin); });
+  $("loginModal").addEventListener("click", function (e) { if (e.target === this) closeLogin(); });
+  if ($("ownerLoginBtn")) $("ownerLoginBtn").addEventListener("click", openLogin);
+  if ($("footerLogoutBtn")) $("footerLogoutBtn").addEventListener("click", logoutOwner);
+  if ($("logoutBtn")) $("logoutBtn").addEventListener("click", logoutOwner);
+  $("loginForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var expected = state.settings.ownerPasswordHash || (defaults.settings && defaults.settings.ownerPasswordHash) || "";
+    if (hashPw($("loginPw").value) === expected) {
+      setOwner(true);
+      closeLogin();
+      toast("Welcome back 👋 Manage is unlocked.");
+      setTimeout(openManage, 180);
+    } else {
+      $("loginError").classList.remove("hidden");
+      var panel = $("loginPanel");
+      panel.classList.remove("shake");
+      void panel.offsetWidth; // restart animation
+      panel.classList.add("shake");
+      $("loginPw").value = "";
+      $("loginPw").focus();
     }
   });
 
@@ -489,6 +573,8 @@
   /* ---------- init ---------- */
   $("year").textContent = new Date().getFullYear();
   applySettings();
+  applyOwnerVisibility();
   renderProducts();
   resetProductForm();
+  if (window.location.hash === "#owner") setTimeout(openLogin, 400);
 })();

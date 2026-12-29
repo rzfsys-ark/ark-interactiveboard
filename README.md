@@ -32,7 +32,19 @@ Or just open `index.html` in a browser.
 
 ## Managing products & info (no coding needed)
 
-Click **Manage** (top-right of the site, or "Manage Catalogue" in the footer):
+The **Manage** buttons are **hidden from visitors**. Only the owner sees them,
+after logging in via the discreet **Owner Login** link at the very bottom of
+the footer (or by visiting the site with `#owner` at the end of the URL).
+
+- **Default owner password: `ark1234`** — please change it after your first
+  login under **Manage → Site Info → New owner password** (stored as a hash in
+  `js/data.js` / `ownerPasswordHash`). Logout is under **Manage → Backup /
+  Restore → Log Out**, or the footer's Logout link.
+- Note: on a static site this login runs in the browser — it keeps Manage
+  invisible and locked for the public, rather than providing banking-grade
+  server security.
+
+After logging in, click **Manage**:
 
 - **Products tab** — add / edit / delete catalogue items: name, size, price,
   badge, specs, colour theme, description and key features. Changes appear on
