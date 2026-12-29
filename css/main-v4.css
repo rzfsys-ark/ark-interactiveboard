@@ -431,3 +431,14 @@ section[id]{scroll-margin-top:96px}
 }
 
 @media(max-width:620px){.hero-stats{grid-template-columns:repeat(2,1fr)}}
+
+/* ============ plain background + geometric cursor layer ============ */
+html{background:#f7f9fc}
+body{background:transparent}
+body>*{position:relative}
+#geoCanvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero{background:transparent}
+.ai-sec{background:transparent}
+.cta-sec{background:transparent}
+.footer{background:transparent}
+.marquee{background:transparent}

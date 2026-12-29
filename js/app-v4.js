@@ -678,6 +678,136 @@
     applyAI();
   })();
 
+  /* ---------- geometric cursor background (plain + interactive) ---------- */
+  (function initGeoBg() {
+    var canvas = $("geoCanvas");
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext("2d");
+    var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var shapes = [], dots = [];
+    var mouse = { x: -9999, y: -9999, tx: -9999, ty: -9999, nx: 0, ny: 0, tnx: 0, tny: 0 };
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+    function build() {
+      var types = ["triangle", "square", "circle", "plus", "diamond"];
+      shapes = [];
+      for (var i = 0; i < 30; i++) {
+        shapes.push({
+          x: Math.random() * W, y: Math.random() * H,
+          size: rand(12, 54), type: types[i % types.length],
+          rot: rand(0, Math.PI * 2), depth: rand(.35, 1),
+          ox: 0, oy: 0,
+          color: i % 3 === 0 ? "14,42,71" : "22,93,255",
+          alpha: rand(.05, .13)
+        });
+      }
+      dots = [];
+      for (var gx = 24; gx < W; gx += 46) {
+        for (var gy = 24; gy < H; gy += 46) dots.push({ x: gx, y: gy });
+      }
+    }
+    function drawShape(s, x, y, rot) {
+      var u = s.size;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+      ctx.strokeStyle = "rgba(" + s.color + "," + s.alpha + ")";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      if (s.type === "circle") {
+        ctx.arc(0, 0, u * .5, 0, Math.PI * 2);
+      } else if (s.type === "square") {
+        ctx.rect(-u / 2, -u / 2, u, u);
+      } else if (s.type === "diamond") {
+        ctx.moveTo(0, -u / 2); ctx.lineTo(u / 2, 0); ctx.lineTo(0, u / 2); ctx.lineTo(-u / 2, 0); ctx.closePath();
+      } else if (s.type === "plus") {
+        ctx.moveTo(-u / 2, 0); ctx.lineTo(u / 2, 0); ctx.moveTo(0, -u / 2); ctx.lineTo(0, u / 2);
+      } else {
+        ctx.moveTo(0, -u / 2); ctx.lineTo(u / 2, u / 2); ctx.lineTo(-u / 2, u / 2); ctx.closePath();
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    function frame() {
+      mouse.x += (mouse.tx - mouse.x) * .12;
+      mouse.y += (mouse.ty - mouse.y) * .12;
+      mouse.nx += (mouse.tnx - mouse.nx) * .06;
+      mouse.ny += (mouse.tny - mouse.ny) * .06;
+      ctx.clearRect(0, 0, W, H);
+
+      var i, d, dx, dy;
+      ctx.fillStyle = "rgba(10,22,40,.07)";
+      for (i = 0; i < dots.length; i++) {
+        var px = dots[i].x, py = dots[i].y;
+        dx = px - mouse.x; dy = py - mouse.y; d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 150 && d > .01) {
+          var push = (1 - d / 150) * 16;
+          px += (dx / d) * push; py += (dy / d) * push;
+        }
+        ctx.fillRect(px - 1, py - 1, 2, 2);
+      }
+
+      var placed = [];
+      for (i = 0; i < shapes.length; i++) {
+        var s = shapes[i];
+        var bx = s.x + mouse.nx * 18 * s.depth;
+        var by = s.y + mouse.ny * 18 * s.depth;
+        var tx = 0, ty = 0;
+        dx = bx - mouse.x; dy = by - mouse.y; d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 170 && d > .01) {
+          var f = (1 - d / 170) * 28;
+          tx = (dx / d) * f; ty = (dy / d) * f;
+        }
+        s.ox += (tx - s.ox) * .08;
+        s.oy += (ty - s.oy) * .08;
+        placed.push({ x: bx + s.ox, y: by + s.oy, s: s, d: d });
+      }
+
+      if (mouse.x > -100) {
+        ctx.lineWidth = 1;
+        placed.forEach(function (p) {
+          if (p.d < 230) {
+            ctx.strokeStyle = "rgba(22,93,255," + ((1 - p.d / 230) * .14).toFixed(3) + ")";
+            ctx.beginPath();
+            ctx.moveTo(mouse.x, mouse.y);
+            ctx.lineTo(p.x, p.y);
+            ctx.stroke();
+          }
+        });
+      }
+
+      placed.forEach(function (p) {
+        drawShape(p.s, p.x, p.y, p.s.rot + mouse.nx * .3 * p.s.depth);
+      });
+
+      if (!reduceMotion) requestAnimationFrame(frame);
+    }
+    function resize() {
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = Math.floor(W * dpr);
+      canvas.height = Math.floor(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      build();
+      if (reduceMotion) frame();
+    }
+    function setMouse(clientX, clientY) {
+      mouse.tx = clientX; mouse.ty = clientY;
+      mouse.tnx = W ? (clientX / W - .5) * 2 : 0;
+      mouse.tny = H ? (clientY / H - .5) * 2 : 0;
+    }
+    window.addEventListener("mousemove", function (e) { setMouse(e.clientX, e.clientY); }, { passive: true });
+    window.addEventListener("touchmove", function (e) {
+      if (e.touches && e.touches[0]) setMouse(e.touches[0].clientX, e.touches[0].clientY);
+    }, { passive: true });
+    document.addEventListener("mouseleave", function () { mouse.tx = -9999; mouse.ty = -9999; mouse.tnx = 0; mouse.tny = 0; });
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 160);
+    });
+    resize();
+    if (!reduceMotion) requestAnimationFrame(frame);
+  })();
+
   /* ---------- init ---------- */
   $("year").textContent = new Date().getFullYear();
   applySettings();
