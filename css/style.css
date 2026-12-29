@@ -503,3 +503,35 @@ section[id],footer[id]{scroll-margin-top:96px}
 .person.speaking .avatar{border-color:#2563eb;box-shadow:0 0 0 4px rgba(37,99,235,.30),0 8px 16px -8px rgba(15,23,42,.5)}
 .face{top:16%;left:16%;width:68%;aspect-ratio:1}
 @media(max-width:620px){.p-visual{height:180px}.series-photo{height:160px}}
+
+/* ============ AI photo scene + flat professional theme v2 ============ */
+.ai-scene{position:absolute;inset:0;z-index:0}
+.ai-scene img{width:100%;height:100%;object-fit:cover;display:block}
+.ai-room::before{display:none}
+.ai-table{display:none}
+.person-shade{position:absolute;top:25%;height:62%;width:19%;background:rgba(226,232,240,.45);backdrop-filter:blur(2.5px) grayscale(.75);-webkit-backdrop-filter:blur(2.5px) grayscale(.75);border-radius:12px;opacity:0;transition:opacity .6s ease;z-index:2;pointer-events:none}
+.person-shade.dim{opacity:1}
+.ai-eq{position:absolute;z-index:6;display:flex;gap:3px;align-items:flex-end;background:rgba(20,54,94,.9);padding:6px 10px;border-radius:999px;transform:translate(-50%,-100%);transition:left .85s cubic-bezier(.22,1,.36,1),top .85s cubic-bezier(.22,1,.36,1),opacity .3s ease;opacity:0;pointer-events:none}
+.ai-eq.on{opacity:1}
+.ai-eq i{width:4px;height:11px;border-radius:2px;background:#ffffff;transform-origin:bottom;animation:eqb .7s ease-in-out infinite}
+.ai-eq i:nth-child(2){animation-delay:.15s}
+.ai-eq i:nth-child(3){animation-delay:.3s}
+.ai-eq i:nth-child(4){animation-delay:.45s}
+.ai-fence{top:20%;height:68%;left:1.5%;width:57.5%}
+.aurora{background:#f5f7fa}
+.aurora .orb,.grid-fade{display:none}
+.hero-board::before{display:none}
+.btn-primary{background:#14365e;box-shadow:0 8px 18px -8px rgba(20,54,94,.45)}
+.btn-primary:hover{background:#1d4ed8;box-shadow:0 12px 24px -10px rgba(29,78,216,.5)}
+.brand-mark{background:#14365e}
+.step-num{background:none;-webkit-text-fill-color:#14365e;color:#14365e}
+.ai-steps span{background:#14365e}
+.login-ic{background:#14365e}
+.hero h1{background:none;-webkit-text-fill-color:#10283f;color:#10283f}
+.marquee-track span::after{content:""}
+.series-band::after,.series-band::before{display:none}
+.p-card{border-radius:16px}
+.feat{border-radius:16px}
+.series-card{border-radius:18px}
+.btn{border-radius:10px}
+.ai-stage{border-radius:18px}
