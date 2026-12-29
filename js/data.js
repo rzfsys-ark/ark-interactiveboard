@@ -19,7 +19,10 @@ window.ARK_DEFAULTS = {
     phoneDisplay: "+60 12-351 0815",
     email: "",
     address: "Serving schools & businesses across Malaysia",
-    hours: "Mon–Sat · 9:00 AM – 6:00 PM"
+    hours: "Mon–Sat · 9:00 AM – 6:00 PM",
+    // Owner login password (stored as a hash). Default password: ark1234
+    // Change it anytime via Manage → Site Info → "New owner password".
+    ownerPasswordHash: "42ac7f8b35915422"
   },
 
   products: [
