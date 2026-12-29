@@ -151,7 +151,7 @@
     });
     var link = waLink(genericMessage());
     $all(".wa-generic").forEach(function (a) { a.href = link; });
-    if (s.businessName) document.title = s.businessName + " — Interactive Displays & Smart Boards Malaysia";
+    if (s.businessName) document.title = s.businessName + " — MAXHUB E3 & XBoard V7 Interactive Displays";
     // settings form
     ["businessName", "heroTitle", "heroSubtitle", "whatsappNumber", "phoneDisplay", "email", "address", "hours"].forEach(function (k) {
       var f = $("sf-" + k);
