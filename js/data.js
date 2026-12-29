@@ -2,19 +2,19 @@
  * ============================================================
  *  ARK INTERACTIVE BOARD — SITE DATA  (edit this file!)
  * ============================================================
- *  These are the DEFAULT products & settings shown on the
- *  website. You can also edit them live on the site itself via
- *  the "Manage" button (changes are saved in that browser).
- *  To make changes permanent for everyone, edit values here
- *  and commit/push this file.
+ *  Default catalogue: MAXHUB E3 Series (education) and
+ *  MAXHUB XBoard V7 Series (premium meetings, AI camera).
+ *  No prices are shown on the website — visitors enquire via
+ *  WhatsApp for a quotation. You can also edit the catalogue
+ *  live via Manage → (owner login required).
  * ============================================================
  */
 window.ARK_DEFAULTS = {
   settings: {
     businessName: "ARK Interactive Board",
-    heroTitle: "The Interactive Board That Makes Ideas Click",
+    heroTitle: "MAXHUB Displays for Brilliant Lessons & Meetings",
     heroSubtitle:
-      "Crystal-clear 4K interactive displays for classrooms, meeting rooms and training centres — with wireless casting, smart annotation and effortless setup. Browse the catalogue and get an instant quotation on WhatsApp.",
+      "Meet the MAXHUB E3 Series built for education and the premium XBoard V7 with its intelligent AI camera. Browse every model below and get a quotation instantly on WhatsApp.",
     whatsappNumber: "0123510815",
     phoneDisplay: "+60 12-351 0815",
     email: "",
@@ -27,141 +27,178 @@ window.ARK_DEFAULTS = {
 
   products: [
     {
-      id: "pro-55",
-      name: "ARK ProBoard 55\"",
-      size: 55,
-      category: "Pro Series",
-      price: 4299,
-      badge: "Best Seller",
-      resolution: "4K UHD (3840 × 2160)",
-      touchPoints: "20-point touch",
-      os: "Android 13",
-      brightness: "450 nits",
-      connectivity: "HDMI · USB-C · Wi-Fi 6 · AirPlay / Miracast",
-      warranty: "3-year on-site warranty",
+      id: "e3-65",
+      name: "MAXHUB E3 65″ (E6530)",
+      size: 65,
+      category: "E3 Series",
+      price: 0,
+      badge: "School Favourite",
+      resolution: "4K UHD · 98% sRGB · 10-bit",
+      touchPoints: "40-point touch",
+      os: "Android 14 · Google EDLA",
+      brightness: "400 nits · TÜV eye-care",
+      connectivity: "HDMI ×3 · USB-C 65W · Wi-Fi 6",
+      warranty: "3-year advanced replacement",
       theme: "cyan",
       description:
-        "The perfect all-rounder for classrooms and huddle spaces. Vivid 4K panel, lightning-fast touch and built-in casting for every device in the room.",
+        "The E3 Series' classroom-ready 65-inch display — true 4K colour, gentle all-day eye-care and friendly AI tools that help teachers prep faster while students stay engaged.",
       features: [
-        "Anti-glare tempered glass (4 mm)",
-        "Dual-pen annotation simultaneously",
-        "Built-in whiteboard & screen-share apps",
-        "Includes wall mount"
+        "98% sRGB, 10-bit colour with ΔE ≤ 1 accuracy",
+        "TÜV low-blue-light & flicker-free DC dimming",
+        "Think&Ink: recognises pen tip, tail, finger & palm",
+        "MAXHUB EDU OS with Class Pro whiteboard",
+        "Skywave 2.2-channel sound — four built-in speakers",
+        "8GB RAM + 128GB storage, OPS slot for expansion"
       ]
     },
     {
-      id: "pro-65",
-      name: "ARK ProBoard 65\"",
-      size: 65,
-      category: "Pro Series",
-      price: 5999,
-      badge: "Most Popular",
-      resolution: "4K UHD (3840 × 2160)",
-      touchPoints: "20-point touch",
-      os: "Android 13",
-      brightness: "450 nits",
-      connectivity: "HDMI · USB-C · Wi-Fi 6 · AirPlay / Miracast",
-      warranty: "3-year on-site warranty",
+      id: "e3-75",
+      name: "MAXHUB E3 75″ (E7530)",
+      size: 75,
+      category: "E3 Series",
+      price: 0,
+      badge: "",
+      resolution: "4K UHD · 98% sRGB · 10-bit",
+      touchPoints: "40-point touch",
+      os: "Android 14 · Google EDLA",
+      brightness: "400 nits · TÜV eye-care",
+      connectivity: "HDMI ×3 · USB-C 65W · Wi-Fi 6",
+      warranty: "3-year advanced replacement",
       theme: "violet",
       description:
-        "Our most-loved size for standard classrooms and meeting rooms. Big enough to see from the back row, sharp enough for detailed spreadsheets and diagrams.",
+        "A generous 75-inch canvas for standard classrooms and lecture halls — every student can read the board comfortably, and multiple students can write at once.",
       features: [
-        "Split-screen: 2 sources side by side",
-        "4 mm anti-glare, anti-fingerprint glass",
-        "OPS slot for optional Windows module",
-        "Includes wall mount"
+        "98% sRGB, 10-bit colour with ΔE ≤ 1 accuracy",
+        "Ask AI, Circle&GO & live multilingual subtitles",
+        "Wireless sharing with MAXHUB Connect",
+        "Anti-glare surface with up to 40 touch points",
+        "Skywave 2.2-channel sound — four built-in speakers",
+        "USB-C with 65W device charging"
       ]
     },
     {
-      id: "pro-75",
-      name: "ARK ProBoard 75\"",
-      size: 75,
-      category: "Pro Series",
-      price: 7499,
-      badge: "",
-      resolution: "4K UHD (3840 × 2160)",
+      id: "e3-86",
+      name: "MAXHUB E3 86″ (E8630)",
+      size: 86,
+      category: "E3 Series",
+      price: 0,
+      badge: "Extra-Large",
+      resolution: "4K UHD · 98% sRGB · 10-bit",
       touchPoints: "40-point touch",
-      os: "Android 13",
-      brightness: "500 nits",
-      connectivity: "HDMI · USB-C · Wi-Fi 6 · AirPlay / Miracast",
-      warranty: "3-year on-site warranty",
+      os: "Android 14 · Google EDLA",
+      brightness: "400 nits · TÜV eye-care",
+      connectivity: "HDMI ×3 · USB-C 65W · Wi-Fi 6",
+      warranty: "3-year advanced replacement",
       theme: "emerald",
       description:
-        "Extra-large canvas with 40-point touch for big classrooms and boardrooms. Multiple students or presenters can write at once — no lag, no compromise.",
+        "Our largest E3 display for big classrooms, auditoriums and training halls — immersive detail front to back, with eye-care technology for long teaching days.",
       features: [
-        "40-point infrared touch, 1 ms response",
-        "Built-in 2 × 20 W front speakers",
-        "NFC screen unlock & profile switch",
-        "Includes wall mount"
+        "86-inch 4K canvas readable from the back row",
+        "TÜV-certified flicker-free & low-blue-light panel",
+        "Class Pro generates courseware & questions with AI",
+        "Scratch-resistant 9H glass (antibacterial optional)",
+        "MAXHUB Pivot for centralised device management",
+        "8GB RAM + 128GB storage, OPS slot for expansion"
       ]
     },
     {
-      id: "pro-86",
-      name: "ARK ProBoard 86\"",
-      size: 86,
-      category: "Pro Series",
-      price: 9999,
+      id: "v7-55",
+      name: "MAXHUB XBoard V7 55″",
+      size: 55,
+      category: "V7 Series",
+      price: 0,
       badge: "",
-      resolution: "4K UHD (3840 × 2160)",
-      touchPoints: "40-point touch",
-      os: "Android 13",
-      brightness: "500 nits",
-      connectivity: "HDMI ×3 · USB-C (65 W PD) · Wi-Fi 6",
-      warranty: "3-year on-site warranty",
+      resolution: "4K UHD · 90% NTSC",
+      touchPoints: "50-point touch",
+      os: "Windows MAXHUB OS*",
+      brightness: "Non-glare 4K panel",
+      connectivity: "BYOM · Sonic Share · P2P",
+      warranty: "3-year advanced replacement",
       theme: "blue",
       description:
-        "A commanding presence for lecture halls, training rooms and executive boardrooms. Read every detail from the furthest seat.",
+        "The compact V7 for huddle spaces and small meeting rooms — with the full AI camera experience: everyone framed perfectly, every voice heard clearly. *PC module required, sold separately.",
       features: [
-        "USB-C with 65 W device charging",
-        "Smart voice assistant & meeting apps",
-        "Low-blue-light eye-care mode",
-        "Includes wall mount"
+        "50MP AI Trident camera — auto-framing & speaker tracking",
+        "16-mic array, 15m pick-up, AI noise cancellation",
+        "50 touch points with Windows Ink & palm rejection",
+        "BYOM: host meetings from your own device",
+        "90% NTSC non-glare 4K display",
+        "Windows MAXHUB OS — PC module required (sold separately)"
       ]
     },
     {
-      id: "max-98",
-      name: "ARK MaxBoard 98\"",
-      size: 98,
-      category: "Large Format",
-      price: 13999,
-      badge: "New Arrival",
-      resolution: "4K UHD (3840 × 2160)",
-      touchPoints: "40-point touch",
-      os: "Android 13",
-      brightness: "550 nits",
-      connectivity: "HDMI ×3 · USB-C · Wi-Fi 6 · LAN",
-      warranty: "3-year on-site warranty",
-      theme: "amber",
-      description:
-        "Our flagship 98-inch display for auditoriums and large seminar halls. Cinema-scale visuals with boardroom brains.",
-      features: [
-        "550-nit high-brightness panel",
-        "Quad-mic array for crystal-clear calls",
-        "Advanced theft & lock-down security",
-        "Free site survey before installation"
-      ]
-    },
-    {
-      id: "edu-bundle-65",
-      name: "ARK EduBundle 65\"",
+      id: "v7-65",
+      name: "MAXHUB XBoard V7 65″",
       size: 65,
-      category: "Bundle",
-      price: 6499,
-      badge: "School Bundle",
-      resolution: "4K UHD (3840 × 2160)",
-      touchPoints: "20-point touch",
-      os: "Android 13",
-      brightness: "450 nits",
-      connectivity: "HDMI · USB-C · Wi-Fi 6 · AirPlay / Miracast",
-      warranty: "3-year on-site warranty",
+      category: "V7 Series",
+      price: 0,
+      badge: "AI Camera",
+      resolution: "4K UHD · 90% NTSC",
+      touchPoints: "50-point touch",
+      os: "Windows MAXHUB OS*",
+      brightness: "Non-glare 4K panel",
+      connectivity: "BYOM · Sonic Share · P2P",
+      warranty: "3-year advanced replacement",
+      theme: "violet",
+      description:
+        "The V7 sweet spot for medium meeting rooms: a stunning 65-inch 4K canvas plus an AI camera that frames the whole team — or follows the speaker — automatically. *PC module required, sold separately.",
+      features: [
+        "50MP AI camera: auto-framing, speaker tracking & intelligent focus",
+        "Video Fence to control exactly what the camera sees",
+        "16-mic array with AI Spatial Sound & Audio Fence",
+        "One-click whiteboard — 50 people can write together",
+        "Sonic Share: instant sharing, no Wi-Fi needed",
+        "Windows MAXHUB OS — PC module required (sold separately)"
+      ]
+    },
+    {
+      id: "v7-75",
+      name: "MAXHUB XBoard V7 75″",
+      size: 75,
+      category: "V7 Series",
+      price: 0,
+      badge: "Most Popular",
+      resolution: "4K UHD · 90% NTSC",
+      touchPoints: "50-point touch",
+      os: "Windows MAXHUB OS*",
+      brightness: "Non-glare 4K panel",
+      connectivity: "BYOM · Sonic Share · P2P",
+      warranty: "3-year advanced replacement",
       theme: "rose",
       description:
-        "Everything a school needs in one box: ProBoard 65\" plus a mobile stand, full installation and a teacher onboarding session for your staff.",
+        "For larger boardrooms and training spaces, the 75-inch V7 pairs a brilliant non-glare 4K display with dual-focus speaker tracking for lively discussions. *PC module required, sold separately.",
       features: [
-        "Height-adjustable mobile stand included",
-        "Professional installation included",
-        "Free 1-hour teacher training session",
-        "Priority support for schools"
+        "Dual-speaker tracking keeps two voices centre stage",
+        "Intelligent Focus: simultaneous close-ups for participants",
+        "50MP camera with 2× optical + 5× hybrid zoom",
+        "Optional expansion speakerphones for big rooms",
+        "One-cable deployment and Pivot remote management",
+        "Windows MAXHUB OS — PC module required (sold separately)"
+      ]
+    },
+    {
+      id: "v7-86",
+      name: "MAXHUB XBoard V7 86″",
+      size: 86,
+      category: "V7 Series",
+      price: 0,
+      badge: "Flagship",
+      resolution: "4K UHD · 90% NTSC",
+      touchPoints: "50-point touch",
+      os: "Windows MAXHUB OS*",
+      brightness: "Non-glare 4K panel",
+      connectivity: "BYOM · Sonic Share · P2P",
+      warranty: "3-year advanced replacement",
+      theme: "amber",
+      description:
+        "Our flagship V7 for extra-large rooms and conference halls — up to 20 participants, every face sharp, every voice crystal clear. *PC module required, sold separately.",
+      features: [
+        "86-inch canvas for rooms of up to 20 people",
+        "AI Trident camera sees the whole room, misses nothing",
+        "Adaptive EQ & AI noise cancellation for clear remote audio",
+        "ENERGY STAR certified with a 60,000-hour panel lifespan",
+        "P2P mirroring works even without a network",
+        "Windows MAXHUB OS — PC module required (sold separately)"
       ]
     }
   ]
