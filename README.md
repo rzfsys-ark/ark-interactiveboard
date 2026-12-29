@@ -28,7 +28,7 @@ Or just open `index.html` in a browser.
   product (e.g. *"I'm interested in the ARK ProBoard 65″…"*).
 - The floating WhatsApp button and header/CTA buttons send a general enquiry.
 - Change the number any time in **Manage → Site Info**, or edit
-  `whatsappNumber` in `js/data.js`.
+  `whatsappNumber` in `js/data-v4.js`.
 
 ## Managing products & info (no coding needed)
 
@@ -38,7 +38,7 @@ the footer (or by visiting the site with `#owner` at the end of the URL).
 
 - **Default owner password: `ark1234`** — please change it after your first
   login under **Manage → Site Info → New owner password** (stored as a hash in
-  `js/data.js` / `ownerPasswordHash`). Logout is under **Manage → Backup /
+  `js/data-v4.js` / `ownerPasswordHash`). Logout is under **Manage → Backup /
   Restore → Log Out**, or the footer's Logout link.
 - Note: on a static site this login runs in the browser — it keeps Manage
   invisible and locked for the public, rather than providing banking-grade
@@ -56,12 +56,12 @@ After logging in, click **Manage**:
 
 > Changes made in the Manage panel are stored in that browser's
 > `localStorage`. To make changes permanent for **all** visitors, either
-> commit the exported backup contents into `js/data.js`, or edit
-> `js/data.js` directly and push.
+> commit the exported backup contents into `js/data-v4.js`, or edit
+> `js/data-v4.js` directly and push.
 
 ## Editing the defaults in code
 
-`js/data.js` holds the default `settings` and `products` catalogue.
+`js/data-v4.js` holds the default `settings` and `products` catalogue.
 Edit values there and commit — that's the source of truth for a fresh deploy.
 
 ## Files
@@ -69,6 +69,6 @@ Edit values there and commit — that's the source of truth for a fresh deploy.
 | File | Purpose |
 |---|---|
 | `index.html` | Page structure & sections |
-| `css/style.css` | All styling & animations |
-| `js/data.js` | Default products & site settings (edit me!) |
-| `js/app.js` | Rendering, filters, WhatsApp links, Manage panel |
+| `css/main-v4.css` | All styling & animations |
+| `js/data-v4.js` | Default products & site settings (edit me!) |
+| `js/app-v4.js` | Rendering, filters, WhatsApp links, Manage panel |

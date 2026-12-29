@@ -130,8 +130,8 @@
     return /V7/i.test(hay) ? "assets/products/v7.jpg" : "assets/products/e3.jpg";
   }
   function visualHTML(p, seed) {
-    return '<div class="p-visual">' +
-      '<img class="p-photo" src="' + esc(seriesImage(p)) + '" alt="' + esc(p.name) + ' — MAXHUB interactive board" loading="lazy">' +
+    return '<div class="p-visual" style="background-color:#eef2f7;background-image:none">' +
+      '<img class="p-photo" style="width:100%;height:100%;object-fit:cover;display:block" src="' + esc(seriesImage(p)) + '" alt="' + esc(p.name) + ' — MAXHUB interactive board" loading="lazy">' +
       (p.badge ? '<span class="p-badge">' + esc(p.badge) + "</span>" : "") +
       (p.size ? '<span class="p-size">' + esc(p.size) + '″</span>' : "") +
       "</div>";
@@ -162,10 +162,29 @@
   var filter = "all", query = "", sort = "featured";
 
   function matchesFilter(p) {
-    var hay = String(p.category || "") + " " + String(p.name || "");
-    if (filter === "e3") return /E3/i.test(hay);
-    if (filter === "v7") return /V7/i.test(hay);
-    return true;
+    if (filter === "all") return true;
+    return String(p.category || "").trim().toLowerCase() === String(filter).trim().toLowerCase();
+  }
+  function renderFilterChips() {
+    var cats = [];
+    state.products.forEach(function (p) {
+      var c = String(p.category || "").trim();
+      if (c && cats.indexOf(c) === -1) cats.push(c);
+    });
+    if (filter !== "all" && cats.indexOf(filter) === -1) filter = "all";
+    var host = $("filterChips");
+    if (!host) return;
+    host.innerHTML = ['<button class="chip-f" data-filter="all" type="button">All Models</button>']
+      .concat(cats.map(function (c) {
+        return '<button class="chip-f" data-filter="' + esc(c) + '" type="button">' + esc(c) + "</button>";
+      })).join("");
+    $all(".chip-f", host).forEach(function (chip) {
+      chip.classList.toggle("active", chip.getAttribute("data-filter") === filter);
+      chip.addEventListener("click", function () {
+        filter = chip.getAttribute("data-filter");
+        renderProducts();
+      });
+    });
   }
   function visibleProducts() {
     var list = state.products.filter(function (p) {
@@ -183,6 +202,7 @@
   }
 
   function renderProducts() {
+    renderFilterChips();
     var grid = $("productGrid");
     var list = visibleProducts();
     $("catalogueCount").textContent =
@@ -195,9 +215,9 @@
       var specChips = [p.resolution, p.touchPoints, p.os, p.brightness]
         .filter(Boolean).slice(0, 3)
         .map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("");
-      return '<article class="p-card" style="animation-delay:' + (i * 70) + 'ms">' +
+      return '<article class="p-card" style="animation-delay:' + (i * 70) + 'ms;background-color:#ffffff">' +
         visualHTML(p, i) +
-        '<div class="p-body">' +
+        '<div class="p-body" style="background-color:#ffffff">' +
           '<span class="p-cat">' + esc(p.category || "Interactive Board") + "</span>" +
           '<h3 class="p-name">' + esc(p.name) + "</h3>" +
           (p.description ? '<p class="p-desc">' + esc(p.description) + "</p>" : "") +
@@ -226,8 +246,8 @@
   function openModal(p) {
     currentProduct = p;
     $("modalVisual").innerHTML =
-      '<div class="p-visual" style="height:100%">' +
-        '<img class="p-photo" src="' + esc(seriesImage(p)) + '" alt="' + esc(p.name) + ' — MAXHUB interactive board">' +
+      '<div class="p-visual" style="height:100%;background-color:#eef2f7;background-image:none">' +
+        '<img class="p-photo" style="width:100%;height:100%;object-fit:cover;display:block" src="' + esc(seriesImage(p)) + '" alt="' + esc(p.name) + ' — MAXHUB interactive board">' +
         (p.badge ? '<span class="p-badge">' + esc(p.badge) + "</span>" : "") +
         (p.size ? '<span class="p-size">' + esc(p.size) + '″</span>' : "") +
         "</div>";
@@ -362,6 +382,7 @@
     $("productForm").reset();
     $("pf-id").value = "";
     $("pf-size").value = 65;
+    $("pf-category").value = "E3 Series";
     $("pf-resolution").value = "4K UHD (3840 × 2160)";
     $("pf-touch").value = "20-point touch"; $("pf-os").value = "Android 13";
     $("pf-brightness").value = "450 nits"; $("pf-conn").value = "HDMI · USB-C · Wi-Fi 6";
@@ -480,13 +501,6 @@
   });
 
   /* ---------- toolbar events ---------- */
-  $all(".chip-f").forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      $all(".chip-f").forEach(function (c) { c.classList.toggle("active", c === chip); });
-      filter = chip.getAttribute("data-filter");
-      renderProducts();
-    });
-  });
   $("searchInput").addEventListener("input", function () {
     query = this.value.trim().toLowerCase();
     renderProducts();
@@ -497,10 +511,11 @@
   });
   $all("[data-series-link]").forEach(function (link) {
     link.addEventListener("click", function () {
-      filter = link.getAttribute("data-series-link");
-      $all(".chip-f").forEach(function (c) {
-        c.classList.toggle("active", c.getAttribute("data-filter") === filter);
-      });
+      var wantedCat = link.getAttribute("data-series-link") === "v7" ? "V7 Series" : "E3 Series";
+      var found = state.products.filter(function (p) {
+        return String(p.category || "").trim().toLowerCase() === wantedCat.toLowerCase();
+      })[0];
+      filter = found ? found.category : "all";
       renderProducts();
     });
   });

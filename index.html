@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23818cf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/style.css?v=20261230" />
+<link rel="stylesheet" href="css/main-v4.css?v=20261231" />
 </head>
 <body>
 
@@ -75,7 +75,7 @@
       <div class="hero-visual reveal in">
         <div class="tilt-zone" id="tiltZone">
           <div class="hero-board" id="heroBoard">
-            <div class="hb-screen"><img class="hb-photo" src="assets/products/hero.jpg" alt="MAXHUB XBoard V7 interactive board in a modern meeting room"></div>
+            <div class="hb-screen"><img class="hb-photo" src="assets/products/hero-main.jpg" alt="MAXHUB XBoard V7 interactive board in a modern meeting room"></div>
             <div class="hb-neck"></div><div class="hb-base"></div>
           </div>
           <span class="chip c1 float-a"><b>98% sRGB</b> True 4K Colour</span>
@@ -238,8 +238,8 @@
         </div>
         <div class="chips" id="filterChips" role="tablist" aria-label="Filter by series">
           <button class="chip-f active" data-filter="all" type="button">All Models</button>
-          <button class="chip-f" data-filter="e3" type="button">E3 Series · Education</button>
-          <button class="chip-f" data-filter="v7" type="button">V7 Series · AI Camera</button>
+          <button class="chip-f" data-filter="E3 Series" type="button">E3 Series · Education</button>
+          <button class="chip-f" data-filter="V7 Series" type="button">V7 Series · AI Camera</button>
         </div>
         <select id="sortSelect" class="sort-select" aria-label="Sort products">
           <option value="featured">Sort: Featured</option>
@@ -318,7 +318,7 @@
 <footer class="footer">
   <div class="wrap footer-inner">
     <div class="brand"><span class="brand-mark">A</span><span class="brand-text" data-bind="businessName">ARK Interactive Board</span></div>
-    <p>4K interactive boards for schools, training centres &amp; modern workplaces.</p>
+    <p>MAXHUB E3 &amp; XBoard V7 Series displays for schools, training centres &amp; modern workplaces.</p>
     <div class="footer-links">
       <a href="#features">Features</a><a href="#products">Catalogue</a><a href="#faq">FAQ</a>
       <a href="#" class="wa-generic" target="_blank" rel="noopener">WhatsApp</a>
@@ -388,10 +388,14 @@
         <label>Product name *<input id="pf-name" required placeholder='e.g. ARK ProBoard 65"' /></label>
         <div class="form-row">
           <label>Size (inches)<input id="pf-size" type="number" min="30" max="150" value="65" /></label>
-          <label>Category
-            <select id="pf-category">
-              <option>E3 Series</option><option>V7 Series</option><option>Accessories</option>
-            </select></label>
+          <label>Series / Category
+            <input id="pf-category" value="E3 Series" list="categoryOptions" placeholder="e.g. E3 Series" />
+            <datalist id="categoryOptions">
+              <option value="E3 Series"></option>
+              <option value="V7 Series"></option>
+              <option value="Accessories"></option>
+            </datalist>
+          </label>
         </div>
         <label>Badge (optional)<input id="pf-badge" placeholder="e.g. AI Camera" /></label>
         <div class="form-row">
@@ -484,7 +488,7 @@
 
 <div class="toast hidden" id="toast" role="status"></div>
 
-<script src="js/data.js?v=20261230"></script>
-<script src="js/app.js?v=20261230"></script>
+<script src="js/data-v4.js?v=20261231"></script>
+<script src="js/app-v4.js?v=20261231"></script>
 </body>
 </html>
