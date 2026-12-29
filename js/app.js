@@ -579,11 +579,11 @@
     var frameTag = $("aiFrameTag"), frameTag2 = $("aiFrameTag2");
     var ring = $("voiceRing"), hud = $("aiHudText"), caption = $("aiCaption");
     var PEOPLE = [
-      { name: "Ahmad", x: 6,  img: "assets/people/ahmad.jpg" },
-      { name: "Mei",   x: 24, img: "assets/people/mei.jpg" },
-      { name: "Sarah", x: 42, img: "assets/people/sarah.jpg" },
-      { name: "Raj",   x: 60, img: "assets/people/raj.jpg" },
-      { name: "Lisa",  x: 78, img: "assets/people/lisa.jpg" }
+      { name: "Ahmad", x: 14 },
+      { name: "Mei",   x: 32 },
+      { name: "Sarah", x: 50 },
+      { name: "Raj",   x: 68 },
+      { name: "Lisa",  x: 86 }
     ];
     var CAPTIONS = {
       auto: "The camera automatically adjusts its view based on how many people are in the room and where they’re sitting — so remote colleagues always see everyone, just like being there.",
@@ -592,20 +592,14 @@
       fence: "Video Fence lets you draw a precise boundary for the camera — AI framing and tracking only apply inside your zone, keeping the focus exactly where you want it."
     };
     var host = $("aiPeople");
-    var personEls = PEOPLE.map(function (person) {
+    var shadeEls = PEOPLE.map(function (person) {
       var el = document.createElement("div");
-      el.className = "person";
-      el.style.left = person.x + "%";
-      el.style.setProperty("--shirt", person.shirt);
-      el.style.setProperty("--hair", person.hair);
-      el.innerHTML =
-        '<span class="eq"><i></i><i></i><i></i><i></i></span>' +
-        '<span class="face"><i></i><i></i><i></i><i></i></span>' +
-        '<span class="avatar"><img src="' + person.img + '" alt="' + person.name + '" loading="lazy"></span>' +
-        '<span class="p-name">' + person.name + "</span>";
+      el.className = "person-shade";
+      el.style.left = (person.x - 9.5) + "%";
       host.appendChild(el);
       return el;
     });
+    var eq = $("aiEq");
 
     var aiMode = "auto", aiTick = 2;
     function allowedSpeakers() { return aiMode === "fence" ? [0, 1, 2] : [0, 1, 2, 3, 4]; }
@@ -617,40 +611,41 @@
     function applyAI() {
       var sp = currentSpeaker();
       var sp2 = (sp + 2) % PEOPLE.length;
-      personEls.forEach(function (el, i) {
-        el.classList.toggle("speaking", i === sp || (aiMode === "focus" && i === sp2));
-        el.classList.toggle("face-on",
-          aiMode === "auto" ? true :
-          aiMode === "fence" ? i < 3 :
-          aiMode === "focus" ? (i === sp || i === sp2) : i === sp);
+      shadeEls.forEach(function (el, i) {
         el.classList.toggle("dim",
           aiMode === "speaker" ? i !== sp :
+          aiMode === "focus" ? !(i === sp || i === sp2) :
           aiMode === "fence" ? i >= 3 : false);
       });
+      if (eq) {
+        eq.style.left = PEOPLE[sp].x + "%";
+        eq.style.top = "31%";
+        eq.classList.add("on");
+      }
       frame2.classList.toggle("off", aiMode !== "focus");
       fence.classList.toggle("off", aiMode !== "fence");
       var showRing = aiMode === "speaker" || aiMode === "focus";
       ring.classList.toggle("on", showRing);
       if (showRing) {
-        ring.style.left = (PEOPLE[sp].x + 8) + "%";
-        ring.style.top = "58%";
+        ring.style.left = PEOPLE[sp].x + "%";
+        ring.style.top = "42%";
       }
       if (aiMode === "auto") {
-        setFramePos(frame, 4, 40, 92, 40);
+        setFramePos(frame, 3, 24, 94, 62);
         frameTag.textContent = "AUTO FRAMING · 5 PEOPLE";
         hud.textContent = PEOPLE[sp].name + " is speaking · everyone in frame";
       } else if (aiMode === "speaker") {
-        setFramePos(frame, Math.max(1, PEOPLE[sp].x - 3), 40, 22, 40);
+        setFramePos(frame, Math.max(1, PEOPLE[sp].x - 10.5), 24, 21, 62);
         frameTag.textContent = "TRACKING · " + PEOPLE[sp].name.toUpperCase();
         hud.textContent = "Tracking " + PEOPLE[sp].name + " — voice located";
       } else if (aiMode === "focus") {
         setFramePos(frame, Math.max(1, PEOPLE[sp].x - 3), 27, 22, 53);
-        setFramePos(frame2, Math.max(1, PEOPLE[sp2].x - 3), 40, 22, 40);
+        setFramePos(frame2, Math.max(1, PEOPLE[sp2].x - 10.5), 24, 21, 62);
         frameTag.textContent = "FOCUS · " + PEOPLE[sp].name.toUpperCase();
         frameTag2.textContent = "FOCUS · " + PEOPLE[sp2].name.toUpperCase();
         hud.textContent = "Close-ups: " + PEOPLE[sp].name + " + " + PEOPLE[sp2].name;
       } else {
-        setFramePos(frame, 4, 40, 56, 40);
+        setFramePos(frame, 3, 24, 52, 62);
         frameTag.textContent = "INSIDE THE FENCE";
         hud.textContent = "Fence active · " + PEOPLE[sp].name + " speaking inside zone";
       }
