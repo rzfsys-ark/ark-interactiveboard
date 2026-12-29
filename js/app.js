@@ -124,18 +124,17 @@
     for (var i = 0; i < 5; i++) out += '<i style="height:' + h[(i + (seed % 3)) % 5] + '%"></i>';
     return out;
   }
+  function seriesImage(p) {
+    if (p.image) return p.image;
+    var hay = String(p.category || "") + " " + String(p.name || "");
+    return /V7/i.test(hay) ? "assets/products/v7.jpg" : "assets/products/e3.jpg";
+  }
   function visualHTML(p, seed) {
-    var t = THEMES[p.theme] || THEMES.cyan;
-    return '<div class="p-visual" style="--glow:' + t.glow + '">' +
+    return '<div class="p-visual">' +
+      '<img class="p-photo" src="' + esc(seriesImage(p)) + '" alt="' + esc(p.name) + ' — MAXHUB interactive board" loading="lazy">' +
       (p.badge ? '<span class="p-badge">' + esc(p.badge) + "</span>" : "") +
       (p.size ? '<span class="p-size">' + esc(p.size) + '″</span>' : "") +
-      '<div class="mini-board" style="--bw:' + boardWidth(p.size) + '">' +
-        '<div class="mb-screen" style="--g1:' + t.g1 + ";--g2:" + t.g2 + '">' +
-          '<span class="mb-line s"></span><span class="mb-line m"></span>' +
-          '<div class="mb-chart">' + chartHeights(seed || 0) + "</div>" +
-        "</div>" +
-        '<div class="mb-neck"></div><div class="mb-base"></div>' +
-      "</div></div>";
+      "</div>";
   }
 
   /* ---------- settings rendering ---------- */
@@ -226,17 +225,12 @@
   var currentProduct = null;
   function openModal(p) {
     currentProduct = p;
-    var t = THEMES[p.theme] || THEMES.cyan;
     $("modalVisual").innerHTML =
-      '<div class="p-visual" style="height:100%;--glow:' + t.glow + '">' +
+      '<div class="p-visual" style="height:100%">' +
+        '<img class="p-photo" src="' + esc(seriesImage(p)) + '" alt="' + esc(p.name) + ' — MAXHUB interactive board">' +
         (p.badge ? '<span class="p-badge">' + esc(p.badge) + "</span>" : "") +
         (p.size ? '<span class="p-size">' + esc(p.size) + '″</span>' : "") +
-        '<div class="mini-board" style="--bw:' + boardWidth(p.size) + '">' +
-          '<div class="mb-screen" style="--g1:' + t.g1 + ";--g2:" + t.g2 + '">' +
-            '<span class="mb-line s"></span><span class="mb-line m"></span>' +
-            '<div class="mb-chart">' + chartHeights(1) + "</div></div>" +
-          '<div class="mb-neck"></div><div class="mb-base"></div>' +
-        "</div></div>";
+        "</div>";
     $("modalTitle").textContent = p.name;
     var price = fmtPrice(p);
     $("modalPrice").textContent = price ? "From " + price : "Enquire on WhatsApp for a quotation";
@@ -585,11 +579,11 @@
     var frameTag = $("aiFrameTag"), frameTag2 = $("aiFrameTag2");
     var ring = $("voiceRing"), hud = $("aiHudText"), caption = $("aiCaption");
     var PEOPLE = [
-      { name: "Ahmad", x: 6,  shirt: "#38bdf8", hair: "#3b2f2f" },
-      { name: "Mei",   x: 24, shirt: "#f472b6", hair: "#1f2430" },
-      { name: "Sarah", x: 42, shirt: "#a78bfa", hair: "#6b4226" },
-      { name: "Raj",   x: 60, shirt: "#34d399", hair: "#201a17" },
-      { name: "Lisa",  x: 78, shirt: "#fbbf24", hair: "#8a3324" }
+      { name: "Ahmad", x: 6,  img: "assets/people/ahmad.jpg" },
+      { name: "Mei",   x: 24, img: "assets/people/mei.jpg" },
+      { name: "Sarah", x: 42, img: "assets/people/sarah.jpg" },
+      { name: "Raj",   x: 60, img: "assets/people/raj.jpg" },
+      { name: "Lisa",  x: 78, img: "assets/people/lisa.jpg" }
     ];
     var CAPTIONS = {
       auto: "The camera automatically adjusts its view based on how many people are in the room and where they’re sitting — so remote colleagues always see everyone, just like being there.",
@@ -607,7 +601,7 @@
       el.innerHTML =
         '<span class="eq"><i></i><i></i><i></i><i></i></span>' +
         '<span class="face"><i></i><i></i><i></i><i></i></span>' +
-        '<span class="p-head"></span><span class="p-body"></span>' +
+        '<span class="avatar"><img src="' + person.img + '" alt="' + person.name + '" loading="lazy"></span>' +
         '<span class="p-name">' + person.name + "</span>";
       host.appendChild(el);
       return el;
@@ -639,24 +633,24 @@
       ring.classList.toggle("on", showRing);
       if (showRing) {
         ring.style.left = (PEOPLE[sp].x + 8) + "%";
-        ring.style.top = "47%";
+        ring.style.top = "58%";
       }
       if (aiMode === "auto") {
-        setFramePos(frame, 4, 27, 92, 53);
+        setFramePos(frame, 4, 40, 92, 40);
         frameTag.textContent = "AUTO FRAMING · 5 PEOPLE";
         hud.textContent = PEOPLE[sp].name + " is speaking · everyone in frame";
       } else if (aiMode === "speaker") {
-        setFramePos(frame, Math.max(1, PEOPLE[sp].x - 3), 27, 22, 53);
+        setFramePos(frame, Math.max(1, PEOPLE[sp].x - 3), 40, 22, 40);
         frameTag.textContent = "TRACKING · " + PEOPLE[sp].name.toUpperCase();
         hud.textContent = "Tracking " + PEOPLE[sp].name + " — voice located";
       } else if (aiMode === "focus") {
         setFramePos(frame, Math.max(1, PEOPLE[sp].x - 3), 27, 22, 53);
-        setFramePos(frame2, Math.max(1, PEOPLE[sp2].x - 3), 27, 22, 53);
+        setFramePos(frame2, Math.max(1, PEOPLE[sp2].x - 3), 40, 22, 40);
         frameTag.textContent = "FOCUS · " + PEOPLE[sp].name.toUpperCase();
         frameTag2.textContent = "FOCUS · " + PEOPLE[sp2].name.toUpperCase();
         hud.textContent = "Close-ups: " + PEOPLE[sp].name + " + " + PEOPLE[sp2].name;
       } else {
-        setFramePos(frame, 4, 27, 56, 53);
+        setFramePos(frame, 4, 40, 56, 40);
         frameTag.textContent = "INSIDE THE FENCE";
         hud.textContent = "Fence active · " + PEOPLE[sp].name + " speaking inside zone";
       }
