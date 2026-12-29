@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var STORAGE_KEY = "ark-interactiveboard-v1";
+  var STORAGE_KEY = "ark-interactiveboard-v2";
   var THEMES = {
     cyan:    { g1: "#0ea5c6", g2: "#2563eb", glow: "rgba(34,211,238,.30)" },
     violet:  { g1: "#7c6cf0", g2: "#a855f7", glow: "rgba(139,123,248,.30)" },
@@ -102,10 +102,10 @@
     return "https://wa.me/" + n + "?text=" + encodeURIComponent(message);
   }
   function genericMessage() {
-    return "Hi " + (state.settings.businessName || "ARK Interactive Board") + "! 👋\n\nI'm interested in your interactive boards. Could you please share the latest catalogue, best pricing and availability?\n\nThank you!";
+    return "Hi " + (state.settings.businessName || "ARK Interactive Board") + "! 👋\n\nI'm interested in your interactive boards. Could you please share your latest models and availability?\n\nThank you!";
   }
   function productMessage(p) {
-    return "Hi " + (state.settings.businessName || "ARK Interactive Board") + "! 👋\n\nI'm interested in the " + p.name + (p.size ? " (" + p.size + '")' : "") + ".\nCould you please share the best price, full specifications and delivery timeline?\n\nThank you!";
+    return "Hi " + (state.settings.businessName || "ARK Interactive Board") + "! 👋\n\nI'm interested in the " + p.name + (p.size ? " (" + p.size + '")' : "") + ".\nCould you please share the full specifications, availability and a quotation?\n\nThank you!";
   }
 
   /* ---------- formatting ---------- */
@@ -163,10 +163,9 @@
   var filter = "all", query = "", sort = "featured";
 
   function matchesFilter(p) {
-    var size = Number(p.size) || 0;
-    if (filter === "standard") return size > 0 && size <= 65;
-    if (filter === "large") return size >= 75;
-    if (filter === "bundle") return /bundle/i.test(p.category || "") || /bundle/i.test(p.name || "");
+    var hay = String(p.category || "") + " " + String(p.name || "");
+    if (filter === "e3") return /E3/i.test(hay);
+    if (filter === "v7") return /V7/i.test(hay);
     return true;
   }
   function visibleProducts() {
@@ -205,7 +204,7 @@
           (p.description ? '<p class="p-desc">' + esc(p.description) + "</p>" : "") +
           '<div class="p-specs">' + specChips + "</div>" +
           '<div class="p-foot">' +
-            '<div class="p-price"><small>' + (price ? "From" : "Best Price") + "</small><b" +
+            '<div class="p-price"><small>' + (price ? "From" : "Get a Quote") + "</small><b" +
               (price ? "" : ' class="enquire"') + ">" + (price || "Enquire Now") + "</b></div>" +
             '<div class="p-actions">' +
               '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="' + esc(waLink(productMessage(p))) + '">Enquire</a>' +
@@ -240,7 +239,7 @@
         "</div></div>";
     $("modalTitle").textContent = p.name;
     var price = fmtPrice(p);
-    $("modalPrice").textContent = price ? "From " + price : "Enquire for our best price";
+    $("modalPrice").textContent = price ? "From " + price : "Enquire on WhatsApp for a quotation";
     $("modalDesc").textContent = p.description || "";
     var specs = [
       ["Size", p.size ? p.size + " inch" : ""], ["Category", p.category],
@@ -349,8 +348,7 @@
     $("pf-id").value = p.id;
     $("pf-name").value = p.name || "";
     $("pf-size").value = p.size || 65;
-    $("pf-category").value = p.category || "Pro Series";
-    $("pf-price").value = p.price || 0;
+    $("pf-category").value = p.category || "E3 Series";
     $("pf-badge").value = p.badge || "";
     $("pf-resolution").value = p.resolution || "";
     $("pf-touch").value = p.touchPoints || "";
@@ -369,7 +367,7 @@
   function resetProductForm() {
     $("productForm").reset();
     $("pf-id").value = "";
-    $("pf-size").value = 65; $("pf-price").value = 5999;
+    $("pf-size").value = 65;
     $("pf-resolution").value = "4K UHD (3840 × 2160)";
     $("pf-touch").value = "20-point touch"; $("pf-os").value = "Android 13";
     $("pf-brightness").value = "450 nits"; $("pf-conn").value = "HDMI · USB-C · Wi-Fi 6";
@@ -388,7 +386,7 @@
       name: $("pf-name").value.trim(),
       size: Number($("pf-size").value) || 0,
       category: $("pf-category").value,
-      price: Number($("pf-price").value) || 0,
+      price: 0,
       badge: $("pf-badge").value.trim(),
       resolution: $("pf-resolution").value.trim(),
       touchPoints: $("pf-touch").value.trim(),
@@ -503,6 +501,15 @@
     sort = this.value;
     renderProducts();
   });
+  $all("[data-series-link]").forEach(function (link) {
+    link.addEventListener("click", function () {
+      filter = link.getAttribute("data-series-link");
+      $all(".chip-f").forEach(function (c) {
+        c.classList.toggle("active", c.getAttribute("data-filter") === filter);
+      });
+      renderProducts();
+    });
+  });
 
   /* ---------- ambience: nav, reveal, counters, tilt, marquee ---------- */
   var nav = $("topbar");
@@ -565,9 +572,106 @@
   }
 
   (function buildMarquee() {
-    var items = ["4K UHD Display", "20–40 Point Touch", "Wireless Casting", "Android 13 Built-In", "3-Year Warranty", "Free Demo Available", "Malaysia-Wide Delivery"];
+    var items = ["AI Camera · 50MP", "Auto Framing", "Speaker Tracking", "4K · 98% sRGB", "40–50 Point Touch", "Skywave Sound", "Google EDLA", "3-Year Warranty"];
     var html = items.map(function (t) { return "<span>" + t + "</span>"; }).join("");
     $("marqueeTrack").innerHTML = html + html; // duplicate for seamless loop
+  })();
+
+  /* ---------- AI camera animation (XBoard V7 showcase) ---------- */
+  (function initAiDemo() {
+    var room = $("aiRoom");
+    if (!room) return;
+    var frame = $("aiFrame"), frame2 = $("aiFrame2"), fence = $("aiFence");
+    var frameTag = $("aiFrameTag"), frameTag2 = $("aiFrameTag2");
+    var ring = $("voiceRing"), hud = $("aiHudText"), caption = $("aiCaption");
+    var PEOPLE = [
+      { name: "Ahmad", x: 6,  shirt: "#38bdf8", hair: "#3b2f2f" },
+      { name: "Mei",   x: 24, shirt: "#f472b6", hair: "#1f2430" },
+      { name: "Sarah", x: 42, shirt: "#a78bfa", hair: "#6b4226" },
+      { name: "Raj",   x: 60, shirt: "#34d399", hair: "#201a17" },
+      { name: "Lisa",  x: 78, shirt: "#fbbf24", hair: "#8a3324" }
+    ];
+    var CAPTIONS = {
+      auto: "The camera automatically adjusts its view based on how many people are in the room and where they’re sitting — so remote colleagues always see everyone, just like being there.",
+      speaker: "Speaker tracking locates the sound source in real time through the 16-mic array, keeping whoever is talking perfectly centred — and it can follow two active speakers at once.",
+      focus: "Intelligent Focus gives individual close-ups to multiple participants simultaneously, so remote attendees feel like they’re sitting right next to each speaker.",
+      fence: "Video Fence lets you draw a precise boundary for the camera — AI framing and tracking only apply inside your zone, keeping the focus exactly where you want it."
+    };
+    var host = $("aiPeople");
+    var personEls = PEOPLE.map(function (person) {
+      var el = document.createElement("div");
+      el.className = "person";
+      el.style.left = person.x + "%";
+      el.style.setProperty("--shirt", person.shirt);
+      el.style.setProperty("--hair", person.hair);
+      el.innerHTML =
+        '<span class="eq"><i></i><i></i><i></i><i></i></span>' +
+        '<span class="face"><i></i><i></i><i></i><i></i></span>' +
+        '<span class="p-head"></span><span class="p-body"></span>' +
+        '<span class="p-name">' + person.name + "</span>";
+      host.appendChild(el);
+      return el;
+    });
+
+    var aiMode = "auto", aiTick = 2;
+    function allowedSpeakers() { return aiMode === "fence" ? [0, 1, 2] : [0, 1, 2, 3, 4]; }
+    function currentSpeaker() { var a = allowedSpeakers(); return a[aiTick % a.length]; }
+    function setFramePos(el, left, top, width, height) {
+      el.style.left = left + "%"; el.style.top = top + "%";
+      el.style.width = width + "%"; el.style.height = height + "%";
+    }
+    function applyAI() {
+      var sp = currentSpeaker();
+      var sp2 = (sp + 2) % PEOPLE.length;
+      personEls.forEach(function (el, i) {
+        el.classList.toggle("speaking", i === sp || (aiMode === "focus" && i === sp2));
+        el.classList.toggle("face-on",
+          aiMode === "auto" ? true :
+          aiMode === "fence" ? i < 3 :
+          aiMode === "focus" ? (i === sp || i === sp2) : i === sp);
+        el.classList.toggle("dim",
+          aiMode === "speaker" ? i !== sp :
+          aiMode === "fence" ? i >= 3 : false);
+      });
+      frame2.classList.toggle("off", aiMode !== "focus");
+      fence.classList.toggle("off", aiMode !== "fence");
+      var showRing = aiMode === "speaker" || aiMode === "focus";
+      ring.classList.toggle("on", showRing);
+      if (showRing) {
+        ring.style.left = (PEOPLE[sp].x + 8) + "%";
+        ring.style.top = "47%";
+      }
+      if (aiMode === "auto") {
+        setFramePos(frame, 4, 27, 92, 53);
+        frameTag.textContent = "AUTO FRAMING · 5 PEOPLE";
+        hud.textContent = PEOPLE[sp].name + " is speaking · everyone in frame";
+      } else if (aiMode === "speaker") {
+        setFramePos(frame, Math.max(1, PEOPLE[sp].x - 3), 27, 22, 53);
+        frameTag.textContent = "TRACKING · " + PEOPLE[sp].name.toUpperCase();
+        hud.textContent = "Tracking " + PEOPLE[sp].name + " — voice located";
+      } else if (aiMode === "focus") {
+        setFramePos(frame, Math.max(1, PEOPLE[sp].x - 3), 27, 22, 53);
+        setFramePos(frame2, Math.max(1, PEOPLE[sp2].x - 3), 27, 22, 53);
+        frameTag.textContent = "FOCUS · " + PEOPLE[sp].name.toUpperCase();
+        frameTag2.textContent = "FOCUS · " + PEOPLE[sp2].name.toUpperCase();
+        hud.textContent = "Close-ups: " + PEOPLE[sp].name + " + " + PEOPLE[sp2].name;
+      } else {
+        setFramePos(frame, 4, 27, 56, 53);
+        frameTag.textContent = "INSIDE THE FENCE";
+        hud.textContent = "Fence active · " + PEOPLE[sp].name + " speaking inside zone";
+      }
+    }
+    $all(".ai-mode").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        aiMode = btn.getAttribute("data-aimode");
+        $all(".ai-mode").forEach(function (b) { b.classList.toggle("active", b === btn); });
+        if (caption) caption.textContent = CAPTIONS[aiMode] || CAPTIONS.auto;
+        aiTick = 2;
+        applyAI();
+      });
+    });
+    setInterval(function () { aiTick++; applyAI(); }, 2800);
+    applyAI();
   })();
 
   /* ---------- init ---------- */
