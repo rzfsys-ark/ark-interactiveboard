@@ -717,3 +717,18 @@ body.builder-on .builder-hidden-sec{display:block!important;opacity:.35}
   .ai-modes{grid-template-columns:1fr}
   .ai-specs{grid-template-columns:1fr 1fr}
 }
+
+
+/* ===== AI feed fluid sizing (phone / tablet / desktop / TV) =====
+   Pure aspect-ratio sizing: the feed scales with its container at
+   every screen size and never crops the photo sideways. */
+.ai-room.pro{min-height:0}
+.ai-stage-wrap{max-width:min(1100px,100%)}
+.person-label{font-size:clamp(10px,1.5vw,12.5px)}
+.ai-hud-pill{font-size:clamp(10.5px,1.6vw,12.5px)}
+.ai-frame .frame-tag{font-size:clamp(9px,1.4vw,11px)}
+@media(max-width:560px){
+  .ai-sec .wrap{padding:22px 14px;border-radius:20px}
+  .ai-readout b{font-size:13.5px}
+  .ai-feed-name{font-size:12.5px}
+}
