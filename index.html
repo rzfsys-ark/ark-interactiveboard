@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23818cf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/main-v5.css?v=20261237" />
+<link rel="stylesheet" href="css/main-v5.css?v=20261238" />
 
 <!-- ===== SEO ===== -->
 <meta name="keywords" content="MAXHUB E3, MAXHUB XBoard V7, interactive board Malaysia, smart board, interactive display, AI camera board, 4K touch display, classroom display, meeting room display" />
@@ -279,10 +279,10 @@
       <div class="ai-layout">
         <div class="ai-copy reveal">
           <div class="ai-modes" role="tablist" aria-label="AI camera modes">
-            <button class="ai-mode active" data-aimode="auto" type="button"><b>Auto Framing</b><span>Frames everyone in the room</span></button>
-            <button class="ai-mode" data-aimode="speaker" type="button"><b>Speaker Tracking</b><span>Follows whoever is talking</span></button>
-            <button class="ai-mode" data-aimode="focus" type="button"><b>Intelligent Focus</b><span>Close-ups for two speakers at once</span></button>
-            <button class="ai-mode" data-aimode="fence" type="button"><b>Video Fence</b><span>Track only inside your zone</span></button>
+            <button class="ai-mode active" data-aimode="auto" type="button"><i class="ai-mode-ic">▦</i><b>Auto Framing</b><span>Frames everyone in the room</span></button>
+            <button class="ai-mode" data-aimode="speaker" type="button"><i class="ai-mode-ic">◉</i><b>Speaker Tracking</b><span>Follows whoever is talking</span></button>
+            <button class="ai-mode" data-aimode="focus" type="button"><i class="ai-mode-ic">◎</i><b>Intelligent Focus</b><span>Close-ups for two speakers at once</span></button>
+            <button class="ai-mode" data-aimode="fence" type="button"><i class="ai-mode-ic">▢</i><b>Video Fence</b><span>Track only inside your zone</span></button>
           </div>
           <p class="ai-caption" id="aiCaption">The camera automatically adjusts its view based on how many people are in the room and where they’re sitting — so remote colleagues always see everyone, just like being there.</p>
           <ul class="ai-specs">
@@ -298,20 +298,31 @@
           </div>
         </div>
         <div class="ai-stage-wrap reveal">
-          <div class="ai-stage" id="aiStage">
-            <div class="ai-hud">
-              <span class="hud-live"><i></i>AI LIVE</span>
-              <span id="aiHudText">5 participants detected</span>
-              <span class="hud-cam">50MP · 2× optical · 5× hybrid</span>
+          <div class="ai-stage pro" id="aiStage">
+            <div class="ai-feed-top">
+              <span class="hud-live"><i></i>LIVE</span>
+              <span class="ai-feed-name">XBoard V7 · AI Trident Camera</span>
+              <span class="hud-cam">4K · 50MP · 2× optical</span>
+              <span class="ai-clock" id="aiClock">00:00:00</span>
             </div>
-            <div class="ai-room" id="aiRoom">
-              <div class="ai-scene"><img src="assets/ai-room.jpg" alt="XBoard V7 AI camera view — five participants seated in a meeting room" data-img="ai-room-photo"></div>
-              <div id="aiPeople"></div>
-              <div class="ai-eq on" id="aiEq"><i></i><i></i><i></i><i></i></div>
-              <div class="voice-ring" id="voiceRing"><i></i><i></i><i></i></div>
-              <div class="ai-fence off" id="aiFence"><span>VIDEO FENCE</span></div>
-              <div class="ai-frame" id="aiFrame"><span class="frame-tag" id="aiFrameTag">AUTO FRAMING</span></div>
-              <div class="ai-frame frame2 off" id="aiFrame2"><span class="frame-tag" id="aiFrameTag2">SPEAKER 2</span></div>
+            <div class="ai-room pro" id="aiRoom">
+              <div class="ai-world" id="aiWorld">
+                <div class="ai-scene"><img src="assets/ai-room.jpg" alt="XBoard V7 AI camera view — five participants seated in a meeting room" data-img="ai-room-photo"></div>
+                <div id="aiPeople"></div>
+                <div class="ai-eq on" id="aiEq"><i></i><i></i><i></i><i></i></div>
+                <div class="voice-ring" id="voiceRing"><i></i><i></i><i></i></div>
+                <div class="ai-fence off" id="aiFence"><span>VIDEO FENCE</span></div>
+                <div class="ai-frame" id="aiFrame"><span class="frame-tag" id="aiFrameTag">AUTO FRAMING</span></div>
+                <div class="ai-frame frame2 off" id="aiFrame2"><span class="frame-tag" id="aiFrameTag2">SPEAKER 2</span></div>
+              </div>
+              <div class="ai-vignette" aria-hidden="true"></div>
+              <span id="aiHudText" class="ai-hud-pill">5 participants detected</span>
+            </div>
+            <div class="ai-readout">
+              <div><small>Active speaker</small><b id="aiSpeakerName">—</b></div>
+              <div><small>Camera zoom</small><b id="aiZoom">1.0×</b></div>
+              <div><small>Faces detected</small><b id="aiFaces">5 detected</b></div>
+              <div><small>Mic level</small><span class="ai-mic-meter" id="aiMicMeter"><i></i><i></i><i></i><i></i><i></i><i></i></span></div>
             </div>
             <div class="ai-cambar">
               <span class="cam-lens"><i></i><i></i><i></i></span>
@@ -323,6 +334,77 @@
           <p class="ai-footnote" data-edit="ai-footnote">Simulated demonstration of XBoard V7 AI camera behaviour.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- ============ WHITEBOARD COLLABORATION ============ -->
+  <section class="section" id="wb-demo">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <span class="eyebrow" data-edit="wb-eyebrow">XBoard V7 · Collaborative Whiteboard</span>
+        <h2 data-edit="wb-title">Two branches. One whiteboard.</h2>
+        <p data-edit="wb-intro">Every XBoard V7 carries the same infinite whiteboard. Link two boards in different branches and everything drawn on one appears on the other — live. Try it:</p>
+      </div>
+
+      <div class="wb-card reveal" id="wbCard">
+        <div class="wb-topbar">
+          <span class="wb-status"><i class="wb-status-dot"></i><span id="wbStatusText">Boards not connected</span></span>
+          <span class="wb-latency" id="wbLatency"></span>
+          <button type="button" class="btn btn-primary btn-sm" id="wbConnectBtn">Link the two boards</button>
+        </div>
+
+        <div class="wb-boards">
+          <div class="wb-board-col">
+            <div class="wb-board-label"><span class="wb-presence me"></span><b>HQ</b><span>Puchong, Selangor</span><em class="you">You are here</em></div>
+            <div class="wb-device">
+              <div class="wb-surface">
+                <canvas id="wbCanvasA" width="920" height="560"></canvas>
+                <div class="wb-remote-cursor" id="wbCursorA"><span>Penang</span></div>
+              </div>
+              <div class="wb-device-bar"><span class="cam-lens"><i></i><i></i><i></i></span><span class="cam-label">MAXHUB XBoard V7 · HQ</span><span class="cam-led"></span></div>
+            </div>
+          </div>
+          <div class="wb-link-badge" aria-hidden="true">⇄</div>
+          <div class="wb-board-col">
+            <div class="wb-board-label"><span class="wb-presence remote"></span><b>Branch</b><span>Penang</span><em>Hannah is here</em></div>
+            <div class="wb-device">
+              <div class="wb-surface">
+                <canvas id="wbCanvasB" width="920" height="560"></canvas>
+                <div class="wb-remote-cursor" id="wbCursorB"><span>HQ</span></div>
+                <div class="wb-offline" id="wbOffline">
+                  <div class="wb-offline-ic">📡</div>
+                  <b>Remote board offline</b>
+                  <p>Link the boards above and this Penang board joins your whiteboard — live.</p>
+                </div>
+              </div>
+              <div class="wb-device-bar"><span class="cam-lens"><i></i><i></i><i></i></span><span class="cam-label">MAXHUB XBoard V7 · Penang</span><span class="cam-led"></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="wb-toolbar">
+          <div class="wb-tools">
+            <button type="button" class="wb-tool swatch active" data-wb-color="#0e2a47" style="--sw:#0e2a47" aria-label="Navy pen"></button>
+            <button type="button" class="wb-tool swatch" data-wb-color="#165dff" style="--sw:#165dff" aria-label="Blue pen"></button>
+            <button type="button" class="wb-tool swatch" data-wb-color="#e11d48" style="--sw:#e11d48" aria-label="Red pen"></button>
+            <button type="button" class="wb-tool swatch" data-wb-color="#16a34a" style="--sw:#16a34a" aria-label="Green pen"></button>
+            <button type="button" class="wb-tool text-btn" data-wb-tool="eraser">⌫ Eraser</button>
+          </div>
+          <span class="wb-hint" id="wbHint">Pick a colour and draw — link the boards to share live</span>
+          <div class="wb-tools">
+            <button type="button" class="wb-tool text-btn" id="wbRemoteBtn">✎ Ask Penang to sketch</button>
+            <button type="button" class="wb-tool text-btn" id="wbUndoBtn">↩ Undo</button>
+            <button type="button" class="wb-tool text-btn danger" id="wbClearBtn">Clear both boards</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="wb-steps reveal">
+        <div><b>1 · Link your boards</b><p>Pair XBoard V7s across branches with one tap — no accounts, no setup fuss.</p></div>
+        <div><b>2 · Open the whiteboard</b><p>The same infinite canvas opens on both screens, ready to write on.</p></div>
+        <div><b>3 · Draw together, live</b><p>Every stroke syncs instantly — sketch ideas, mark up plans, solve problems together.</p></div>
+      </div>
+      <p class="ai-footnote" data-edit="wb-footnote">Interactive simulation of XBoard V7 whiteboard sharing between locations.</p>
     </div>
   </section>
 
@@ -641,7 +723,7 @@
 
 <div class="toast hidden" id="toast" role="status"></div>
 
-<script src="js/data-v4.js?v=20261237"></script>
-<script src="js/app-v4.js?v=20261237"></script>
+<script src="js/data-v4.js?v=20261238"></script>
+<script src="js/app-v4.js?v=20261238"></script>
 </body>
 </html>
