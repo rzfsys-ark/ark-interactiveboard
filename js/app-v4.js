@@ -732,6 +732,25 @@
       host.appendChild(el);
       return el;
     });
+    var labelEls = PEOPLE.map(function (person) {
+      var el = document.createElement("span");
+      el.className = "person-label";
+      el.style.left = person.x + "%";
+      el.textContent = person.name;
+      host.appendChild(el);
+      return el;
+    });
+    var aiWorld = $("aiWorld");
+    var speakerEl = $("aiSpeakerName"), zoomEl = $("aiZoom"), facesEl = $("aiFaces"), micMeter = $("aiMicMeter");
+    function setWorld(cx, cy, s) {
+      if (!aiWorld) return;
+      var tx = 50 - cx * s, ty = 50 - cy * s;
+      var minT = 100 - 100 * s;
+      tx = Math.max(minT, Math.min(0, tx));
+      ty = Math.max(minT, Math.min(0, ty));
+      aiWorld.style.transform = "translate(" + tx + "%, " + ty + "%) scale(" + s + ")";
+      if (zoomEl) zoomEl.textContent = s.toFixed(1) + "×";
+    }
     var eq = $("aiEq");
 
     var aiMode = "auto", aiTick = 2;
@@ -750,6 +769,12 @@
           aiMode === "focus" ? !(i === sp || i === sp2) :
           aiMode === "fence" ? i >= 3 : false);
       });
+      labelEls.forEach(function (el, i) {
+        el.classList.toggle("speaking", i === sp || (aiMode === "focus" && i === sp2));
+      });
+      if (speakerEl) speakerEl.textContent = aiMode === "focus" ? PEOPLE[sp].name + " + " + PEOPLE[sp2].name : PEOPLE[sp].name;
+      if (facesEl) facesEl.textContent = aiMode === "fence" ? "3 in zone" : "5 detected";
+      if (micMeter) micMeter.classList.add("live");
       if (eq) {
         eq.style.left = PEOPLE[sp].x + "%";
         eq.style.top = "31%";
@@ -767,20 +792,24 @@
         setFramePos(frame, 3, 24, 94, 62);
         frameTag.textContent = "AUTO FRAMING · 5 PEOPLE";
         hud.textContent = PEOPLE[sp].name + " is speaking · everyone in frame";
+        setWorld(50, 50, 1.06);
       } else if (aiMode === "speaker") {
         setFramePos(frame, Math.max(1, PEOPLE[sp].x - 10.5), 24, 21, 62);
         frameTag.textContent = "TRACKING · " + PEOPLE[sp].name.toUpperCase();
         hud.textContent = "Tracking " + PEOPLE[sp].name + " — voice located";
+        setWorld(PEOPLE[sp].x, 46, 2);
       } else if (aiMode === "focus") {
         setFramePos(frame, Math.max(1, PEOPLE[sp].x - 3), 27, 22, 53);
         setFramePos(frame2, Math.max(1, PEOPLE[sp2].x - 10.5), 24, 21, 62);
         frameTag.textContent = "FOCUS · " + PEOPLE[sp].name.toUpperCase();
         frameTag2.textContent = "FOCUS · " + PEOPLE[sp2].name.toUpperCase();
         hud.textContent = "Close-ups: " + PEOPLE[sp].name + " + " + PEOPLE[sp2].name;
+        setWorld((PEOPLE[sp].x + PEOPLE[sp2].x) / 2, 46, 2.15);
       } else {
         setFramePos(frame, 3, 24, 52, 62);
         frameTag.textContent = "INSIDE THE FENCE";
         hud.textContent = "Fence active · " + PEOPLE[sp].name + " speaking inside zone";
+        setWorld(30, 50, 1.35);
       }
     }
     $all(".ai-mode").forEach(function (btn) {
@@ -792,8 +821,271 @@
         applyAI();
       });
     });
+    var clockEl = $("aiClock");
+    if (clockEl) {
+      var pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
+      var tickClock = function () {
+        var d = new Date();
+        clockEl.textContent = pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+      };
+      tickClock();
+      setInterval(tickClock, 1000);
+    }
     setInterval(function () { aiTick++; applyAI(); }, 2800);
     applyAI();
+  })();
+
+
+  /* ---------- whiteboard collaboration demo (XBoard V7, two branches) ---------- */
+  (function initWhiteboard() {
+    var cvA = $("wbCanvasA"), cvB = $("wbCanvasB");
+    if (!cvA || !cvB || !cvA.getContext) return;
+    var ctxA = cvA.getContext("2d"), ctxB = cvB.getContext("2d");
+    var card = $("wbCard"), statusText = $("wbStatusText"), latencyEl = $("wbLatency"), hintEl = $("wbHint");
+    var btnConnect = $("wbConnectBtn"), btnRemote = $("wbRemoteBtn"), offline = $("wbOffline");
+    var cursorA = $("wbCursorA"), cursorB = $("wbCursorB");
+    var W = 920, H = 560;
+    var connected = false, remoteBusy = false, sketchesDone = 0;
+    var toolColor = "#0e2a47", toolErase = false;
+    var strokes = [];
+    var active = null;
+    var lastActivity = Date.now();
+    var latencyTimer = null;
+
+    function posFromEvent(canvas, e) {
+      var r = canvas.getBoundingClientRect();
+      return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height];
+    }
+    function drawSegment(ctx, stroke, p1, p2) {
+      ctx.save();
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      ctx.lineWidth = stroke.width;
+      if (stroke.erase) { ctx.globalCompositeOperation = "destination-out"; ctx.strokeStyle = "rgba(0,0,0,1)"; }
+      else { ctx.globalCompositeOperation = "source-over"; ctx.strokeStyle = stroke.color; }
+      ctx.beginPath();
+      ctx.moveTo(p1[0], p1[1]);
+      ctx.lineTo(p2[0], p2[1]);
+      ctx.stroke();
+      ctx.restore();
+    }
+    function drawDot(ctx, stroke, p) { drawSegment(ctx, stroke, p, [p[0] + 0.01, p[1] + 0.01]); }
+    function drawTextStroke(ctx, s) {
+      ctx.save();
+      ctx.fillStyle = s.color;
+      ctx.font = "700 " + s.size + "px Sora, sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.fillText(s.text, s.x, s.y);
+      ctx.restore();
+    }
+    function redrawAll(ctx) {
+      ctx.clearRect(0, 0, W, H);
+      strokes.forEach(function (s) {
+        if (s.text) { drawTextStroke(ctx, s); return; }
+        if (s.points.length === 1) drawDot(ctx, s, s.points[0]);
+        for (var i = 1; i < s.points.length; i++) drawSegment(ctx, s, s.points[i - 1], s.points[i]);
+      });
+    }
+    function redrawBoth() { redrawAll(ctxA); redrawAll(ctxB); }
+    function setCursor(el, x, y, show) {
+      if (!el) return;
+      el.style.left = (x / W * 100) + "%";
+      el.style.top = (y / H * 100) + "%";
+      el.style.opacity = show ? "1" : "0";
+    }
+    function strokeCountHint() {
+      if (hintEl) hintEl.textContent = connected
+        ? "Live link — draw on one board, it appears on the other"
+        : "Pick a colour and draw — link the boards to share live";
+    }
+
+    function bindBoard(canvas, ownCtx, peerCtx, peerCursorEl) {
+      canvas.addEventListener("pointerdown", function (e) {
+        if (remoteBusy) return;
+        e.preventDefault();
+        lastActivity = Date.now();
+        try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+        var p = posFromEvent(canvas, e);
+        var stroke = { color: toolColor, erase: toolErase, width: toolErase ? 30 : 5, points: [p] };
+        strokes.push(stroke);
+        active = { stroke: stroke, own: ownCtx };
+        drawDot(ownCtx, stroke, p);
+        if (connected) drawDot(peerCtx, stroke, p);
+        setCursor(peerCursorEl, p[0], p[1], connected);
+      });
+      canvas.addEventListener("pointermove", function (e) {
+        if (!active || active.own !== ownCtx) return;
+        lastActivity = Date.now();
+        var p = posFromEvent(canvas, e);
+        var pts = active.stroke.points;
+        var prev = pts[pts.length - 1];
+        pts.push(p);
+        drawSegment(ownCtx, active.stroke, prev, p);
+        if (connected) drawSegment(peerCtx, active.stroke, prev, p);
+        setCursor(peerCursorEl, p[0], p[1], connected);
+      });
+      function endStroke() {
+        if (!active || active.own !== ownCtx) return;
+        active = null;
+        setCursor(peerCursorEl, 0, 0, false);
+      }
+      canvas.addEventListener("pointerup", endStroke);
+      canvas.addEventListener("pointercancel", endStroke);
+    }
+    bindBoard(cvA, ctxA, ctxB, cursorB);
+    bindBoard(cvB, ctxB, ctxA, cursorA);
+
+    function linePts(x1, y1, x2, y2, n) {
+      var pts = [];
+      for (var i = 0; i <= n; i++) pts.push([x1 + (x2 - x1) * i / n, y1 + (y2 - y1) * i / n]);
+      return pts;
+    }
+    function rectPts(x, y, w, h) {
+      return linePts(x, y, x + w, y, 8).concat(linePts(x + w, y, x + w, y + h, 6),
+        linePts(x + w, y + h, x, y + h, 8), linePts(x, y + h, x, y, 6));
+    }
+    function polyPts(coords) {
+      var pts = [];
+      for (var s = 0; s < coords.length - 1; s++) {
+        var seg = linePts(coords[s][0], coords[s][1], coords[s + 1][0], coords[s + 1][1], 9);
+        pts = pts.concat(s === 0 ? seg : seg.slice(1));
+      }
+      return pts;
+    }
+    function circlePts(cx, cy, r) {
+      var pts = [];
+      for (var i = 0; i <= 40; i++) { var a = i / 40 * Math.PI * 2; pts.push([cx + Math.cos(a) * r, cy + Math.sin(a) * r]); }
+      return pts;
+    }
+    var SKETCHES = [
+      { color: "#165dff", text: { str: "Sales up 32%!", x: 215, y: 95, color: "#0e2a47", size: 44 }, strokes: [
+        polyPts([[150, 420], [150, 130]]), polyPts([[150, 420], [770, 420]]),
+        rectPts(230, 300, 90, 120), rectPts(360, 250, 90, 170), rectPts(490, 190, 90, 230), rectPts(620, 140, 90, 280),
+        polyPts([[210, 330], [405, 260], [535, 205], [665, 150], [718, 118]]),
+        polyPts([[718, 118], [674, 122]]), polyPts([[718, 118], [710, 162]])
+      ] },
+      { color: "#e11d48", text: { str: "Hello from Penang!", x: 230, y: 472, color: "#0e2a47", size: 44 }, strokes: [
+        polyPts([[260, 380], [260, 250], [410, 150], [560, 250], [560, 380], [260, 380]]),
+        polyPts([[372, 380], [372, 302], [448, 302], [448, 380]]),
+        circlePts(665, 155, 46),
+        polyPts([[665, 68], [665, 94]]), polyPts([[752, 155], [726, 155]]), polyPts([[600, 92], [620, 112]])
+      ] }
+    ];
+
+    function runRemoteSketch(idx) {
+      if (remoteBusy) return;
+      var sk = SKETCHES[idx % SKETCHES.length];
+      remoteBusy = true;
+      lastActivity = Date.now();
+      var strokeIdx = 0, ptIdx = 0, current = null;
+      function typeText() {
+        var t = sk.text, shown = 0;
+        var textStroke = { text: true, x: t.x, y: t.y, color: t.color, size: t.size, text: "" };
+        strokes.push(textStroke);
+        setCursor(cursorA, t.x, t.y, true);
+        var timer = setInterval(function () {
+          shown++;
+          textStroke.text = t.str.slice(0, shown);
+          redrawBoth();
+          if (shown >= t.str.length) {
+            clearInterval(timer);
+            setTimeout(function () {
+              setCursor(cursorA, 0, 0, false);
+              remoteBusy = false;
+              sketchesDone++;
+              lastActivity = Date.now();
+            }, 900);
+          }
+        }, 70);
+      }
+      function finishStroke() {
+        if (current) { strokes.push(current); current = null; }
+        strokeIdx++; ptIdx = 0;
+        if (strokeIdx >= sk.strokes.length) typeText();
+        else next();
+      }
+      function next() {
+        var pts = sk.strokes[strokeIdx];
+        current = { color: sk.color, erase: false, width: 6, points: [] };
+        (function step() {
+          if (ptIdx >= pts.length) { finishStroke(); return; }
+          var p = pts[ptIdx];
+          if (ptIdx === 0) {
+            current.points.push(p);
+            drawDot(ctxB, current, p); drawDot(ctxA, current, p);
+          } else {
+            var prev = current.points[current.points.length - 1];
+            current.points.push(p);
+            drawSegment(ctxB, current, prev, p);
+            drawSegment(ctxA, current, prev, p);
+          }
+          setCursor(cursorA, p[0], p[1], connected);
+          ptIdx++;
+          setTimeout(step, 18);
+        })();
+      }
+      next();
+    }
+
+    function setConnected(on) {
+      connected = on;
+      if (card) card.classList.toggle("live", on);
+      if (offline) offline.classList.toggle("hide", on);
+      btnConnect.textContent = on ? "Disconnect boards" : "Link the two boards";
+      btnConnect.classList.toggle("btn-primary", !on);
+      btnConnect.classList.toggle("btn-ghost", on);
+      if (statusText) statusText.textContent = on ? "Live — both boards synced" : "Boards not connected";
+      if (latencyTimer) { clearInterval(latencyTimer); latencyTimer = null; }
+      if (on) {
+        if (latencyEl) latencyEl.textContent = "≈ 18 ms · Penang ↔ Puchong";
+        latencyTimer = setInterval(function () {
+          if (latencyEl) latencyEl.textContent = "≈ " + (14 + Math.round(Math.random() * 9)) + " ms · Penang ↔ Puchong";
+        }, 1600);
+        lastActivity = Date.now();
+        setTimeout(function () { if (connected && strokes.length <= 1) runRemoteSketch(0); }, 800);
+      } else {
+        if (latencyEl) latencyEl.textContent = "";
+        setCursor(cursorA, 0, 0, false);
+        setCursor(cursorB, 0, 0, false);
+      }
+      strokeCountHint();
+    }
+    btnConnect.addEventListener("click", function () { setConnected(!connected); });
+    btnRemote.addEventListener("click", function () {
+      if (!connected) {
+        setConnected(true);
+        setTimeout(function () { runRemoteSketch(sketchesDone); }, 650);
+      } else {
+        runRemoteSketch(sketchesDone);
+      }
+    });
+
+    $all(".wb-tool.swatch").forEach(function (b) {
+      b.addEventListener("click", function () {
+        toolColor = b.getAttribute("data-wb-color");
+        toolErase = false;
+        $all(".wb-tool.swatch").forEach(function (x) { x.classList.toggle("active", x === b); });
+        var er = document.querySelector('[data-wb-tool="eraser"]');
+        if (er) er.classList.remove("active");
+      });
+    });
+    var eraserBtn = document.querySelector('[data-wb-tool="eraser"]');
+    if (eraserBtn) eraserBtn.addEventListener("click", function () {
+      toolErase = !toolErase;
+      eraserBtn.classList.toggle("active", toolErase);
+      if (toolErase) $all(".wb-tool.swatch").forEach(function (x) { x.classList.remove("active"); });
+    });
+    $("wbUndoBtn").addEventListener("click", function () { if (!remoteBusy) { strokes.pop(); redrawBoth(); } });
+    $("wbClearBtn").addEventListener("click", function () { if (!remoteBusy) { strokes = []; redrawBoth(); } });
+
+    /* gentle starter hint on HQ board */
+    strokes.push({ text: true, x: 250, y: 275, color: "#b6c4d8", size: 42, text: "Sketch something…" });
+    redrawBoth();
+
+    /* idle remote activity: Penang occasionally adds a sketch */
+    setInterval(function () {
+      if (connected && !remoteBusy && !active && Date.now() - lastActivity > 12000) runRemoteSketch(sketchesDone);
+    }, 4000);
+    strokeCountHint();
   })();
 
   /* ---------- geometric cursor background (plain + interactive) ---------- */
@@ -927,8 +1219,8 @@
   })();
 
   /* ---------- Website Builder (owner visual editor) ---------- */
-  var BUILDER_SECTIONS = ["hero", "series", "features", "ai-camera", "products", "how", "faq", "contact"];
-  var BUILDER_LABELS = { hero: "Hero", series: "Series", features: "Features", "ai-camera": "AI Camera", products: "Catalogue", how: "How to Enquire", faq: "FAQ", contact: "Contact CTA" };
+  var BUILDER_SECTIONS = ["hero", "series", "features", "ai-camera", "wb-demo", "products", "how", "faq", "contact"];
+  var BUILDER_LABELS = { hero: "Hero", series: "Series", features: "Features", "ai-camera": "AI Camera", "wb-demo": "Whiteboard Demo", products: "Catalogue", how: "How to Enquire", faq: "FAQ", contact: "Contact CTA" };
   var builderOn = false;
   var builderCollapsed = false;
   try { builderCollapsed = localStorage.getItem("ark-builder-collapsed") === "1"; } catch (e) { builderCollapsed = false; }
@@ -966,7 +1258,11 @@
       var main = $("home");
       if (main) {
         var order = s.sectionOrder.filter(function (id) { return BUILDER_SECTIONS.indexOf(id) !== -1; });
-        BUILDER_SECTIONS.forEach(function (id) { if (order.indexOf(id) === -1) order.push(id); });
+        BUILDER_SECTIONS.forEach(function (id) {
+          if (order.indexOf(id) !== -1) return;
+          var after = id === "wb-demo" ? order.indexOf("ai-camera") : -1;
+          if (after !== -1) order.splice(after + 1, 0, id); else order.push(id);
+        });
         var els = order.map(function (id) { return document.getElementById(id); }).filter(Boolean);
         var domOrder = els.slice().sort(function (x, y) { return (x.compareDocumentPosition(y) & 4) ? -1 : 1; }).map(function (e) { return e.id; });
         if (domOrder.join(",") !== order.join(",")) {
