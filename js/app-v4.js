@@ -300,8 +300,7 @@
           (p.description ? '<p class="p-desc">' + esc(p.description) + "</p>" : "") +
           '<div class="p-specs">' + specChips + "</div>" +
           '<div class="p-foot">' +
-            '<div class="p-price"><small>' + (price ? "From" : "Get a Quote") + "</small><b" +
-              (price ? "" : ' class="enquire"') + ">" + (price || "Enquire Now") + "</b></div>" +
+            (price ? '<div class="p-price"><small>From</small><b>' + price + "</b></div>" : "") +
             '<div class="p-actions">' +
               '<a class="btn btn-wa btn-sm" target="_blank" rel="noopener" href="' + esc(waLink(productMessage(p))) + '">Enquire</a>' +
               '<button type="button" class="btn-details" data-details="' + esc(p.id) + '">Details &amp; specs →</button>' +
