@@ -442,3 +442,48 @@ body>*{position:relative}
 .cta-sec{background:transparent}
 .footer{background:transparent}
 .marquee{background:transparent}
+
+
+/* ===== Website Builder (owner visual editor) ===== */
+main>section{position:relative}
+.p-card{position:relative}
+.builder-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:1300;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;background:#0e2a47;color:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 18px 40px rgba(10,22,40,.35);max-width:min(96vw,880px)}
+.builder-logo{font-weight:800;font-size:14px;margin-right:2px;white-space:nowrap}
+.builder-btn{background:rgba(255,255,255,.13);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+.builder-btn:hover{background:rgba(255,255,255,.24)}
+.builder-btn.primary{background:#165dff;border-color:#165dff}
+.builder-btn.primary.on{background:#1faa55;border-color:#1faa55}
+.builder-btn.danger:hover{background:#dc2626;border-color:#dc2626}
+.builder-btn.fmt{font-weight:800;min-width:36px;padding:7px 8px}
+.builder-bar:not(.editing) .builder-btn.fmt{opacity:.45}
+.builder-status{font-size:12px;opacity:.85;min-width:120px;text-align:center}
+.builder-hint{position:fixed;top:78px;left:50%;transform:translateX(-50%);z-index:1299;background:#165dff;color:#fff;font-size:13px;padding:9px 18px;border-radius:999px;box-shadow:0 10px 24px rgba(22,93,255,.35);max-width:94vw;text-align:center;line-height:1.5}
+.builder-hint .bh-done{cursor:pointer;text-decoration:underline;font-weight:700;white-space:nowrap}
+body.builder-on main>section{outline:1px dashed rgba(22,93,255,.28);outline-offset:-1px}
+body.builder-on main>section.builder-drop{box-shadow:inset 0 0 0 3px #165dff}
+body.builder-on [data-edit]{outline:1.5px dashed rgba(22,93,255,.55);outline-offset:3px;border-radius:4px;cursor:text;min-width:24px}
+body.builder-on [data-edit]:hover{background:rgba(22,93,255,.06)}
+body.builder-on [data-edit]:focus{outline:2px solid #165dff;background:rgba(255,255,255,.92)}
+body.builder-on img[data-img]{cursor:pointer}
+body.builder-on [data-img]:hover{outline:3px dashed #165dff;outline-offset:-3px}
+body.builder-on .p-photo{cursor:pointer}
+body.builder-on .p-card:hover .p-photo{outline:3px dashed #165dff;outline-offset:-3px}
+.section-handle{display:none;position:absolute;top:10px;left:10px;z-index:70;gap:6px;align-items:center;background:#0e2a47;color:#fff;border-radius:10px;padding:6px 8px 6px 10px;font-size:12px;font-weight:700;cursor:grab;box-shadow:0 8px 20px rgba(10,22,40,.3);user-select:none}
+body.builder-on .section-handle{display:flex}
+.section-handle .sh-grip{cursor:grab;padding:0 2px}
+.section-handle .sh-btn{background:rgba(255,255,255,.16);border:none;color:#fff;border-radius:6px;padding:2px 8px;cursor:pointer;font-size:12px;font-family:inherit}
+.section-handle .sh-btn:hover{background:#165dff}
+.card-handle{display:none;position:absolute;top:8px;right:8px;z-index:60;background:#0e2a47;color:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:grab;box-shadow:0 8px 20px rgba(10,22,40,.3);user-select:none}
+body.builder-on .card-handle{display:block}
+.p-card.builder-drop{box-shadow:0 0 0 3px #165dff}
+.builder-hidden-sec{display:none!important}
+body.builder-on .builder-hidden-sec{display:block!important;opacity:.35}
+.builder-launch{margin:14px 22px 2px;width:calc(100% - 44px)}
+.img-drop{display:flex;align-items:center;justify-content:center;text-align:center;min-height:96px;border:2px dashed #c3d2e6;border-radius:12px;background:#f6f8fb;padding:14px;cursor:pointer;color:var(--muted);transition:border-color .2s,background .2s}
+.img-drop:hover,.img-drop.drag-over{border-color:#165dff;background:#eaf1ff}
+.img-drop img{width:100%;max-height:170px;object-fit:cover;border-radius:8px}
+.img-drop small{font-size:11.5px}
+.m-item .m-drag{cursor:grab;color:#94a3b8;font-size:17px;padding:4px 2px;user-select:none;touch-action:none}
+.m-item.dragging{opacity:.4}
+.m-item.builder-drop{box-shadow:0 0 0 2px #165dff}
+@media(max-width:640px){.builder-bar{bottom:86px;padding:8px}.builder-status{display:none}.builder-hint{top:70px;font-size:12px}}

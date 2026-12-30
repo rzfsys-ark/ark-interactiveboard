@@ -43,6 +43,9 @@
     $all(".manage-only").forEach(function (el) { el.classList.toggle("hidden", !on); });
     var loginBtn = $("ownerLoginBtn");
     if (loginBtn) loginBtn.classList.toggle("hidden", on);
+    var bb = $("builderBar");
+    if (bb) bb.classList.toggle("hidden", !on);
+    if (!on && builderOn) setBuilderOn(false);
   }
   function setOwner(on) {
     try { if (on) localStorage.setItem(SESSION_KEY, "1"); else localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
@@ -81,6 +84,7 @@
         state.settings = setRes.data.settings;
         if (hash) state.settings.ownerPasswordHash = hash;
       }
+      applyProductOrder();
       save();
       applySettings();
       renderProducts();
@@ -134,6 +138,13 @@
           if (!parsed.settings.ownerPasswordHash && defaults.settings) {
             parsed.settings.ownerPasswordHash = defaults.settings.ownerPasswordHash;
           }
+          ["contentOverrides", "imageOverrides"].forEach(function (k) {
+            if (!parsed.settings[k] || typeof parsed.settings[k] !== "object") parsed.settings[k] = {};
+          });
+          ["sectionOrder", "productOrder"].forEach(function (k) {
+            if (!Array.isArray(parsed.settings[k])) parsed.settings[k] = null;
+          });
+          if (!Array.isArray(parsed.settings.hiddenSections)) parsed.settings.hiddenSections = [];
           return parsed;
         }
       }
@@ -196,6 +207,7 @@
   function applySettings() {
     var s = state.settings;
     $all("[data-bind]").forEach(function (el) {
+      if (document.activeElement === el) return;
       var key = el.getAttribute("data-bind");
       if (s[key] != null) el.textContent = s[key];
     });
@@ -211,6 +223,7 @@
       var f = $("sf-" + k);
       if (f && document.activeElement !== f) f.value = s[k] || "";
     });
+    applyBuilderOverrides();
   }
 
   /* ---------- catalogue ---------- */
@@ -270,7 +283,7 @@
       var specChips = [p.resolution, p.touchPoints, p.os, p.brightness]
         .filter(Boolean).slice(0, 3)
         .map(function (s) { return "<span>" + esc(s) + "</span>"; }).join("");
-      return '<article class="p-card" style="animation-delay:' + (i * 70) + 'ms;background-color:#ffffff">' +
+      return '<article class="p-card" data-pid="' + esc(p.id) + '" style="animation-delay:' + (i * 70) + 'ms;background-color:#ffffff">' +
         visualHTML(p, i) +
         '<div class="p-body" style="background-color:#ffffff">' +
           '<span class="p-cat">' + esc(p.category || "Interactive Board") + "</span>" +
@@ -294,6 +307,7 @@
         if (p) openModal(p);
       });
     });
+    if (builderOn) decorateProductCards();
   }
 
   /* ---------- product modal ---------- */
@@ -394,7 +408,7 @@
     $("manageCount").textContent = state.products.length;
     $("manageList").innerHTML = state.products.map(function (p) {
       var price = fmtPrice(p);
-      return '<div class="m-item"><div class="m-info"><b>' + esc(p.name) + "</b><span>" +
+      return '<div class="m-item" data-pid="' + esc(p.id) + '"><span class="m-drag" draggable="true" title="Drag to reorder products">⠿</span><div class="m-info"><b>' + esc(p.name) + "</b><span>" +
         esc([p.size ? p.size + '″' : "", p.category, price || "Enquire"].filter(Boolean).join(" · ")) +
         '</span></div>' +
         '<button type="button" class="m-btn" data-edit="' + esc(p.id) + '">Edit</button>' +
@@ -435,6 +449,7 @@
     $("pf-theme").value = p.theme || "cyan";
     $("pf-desc").value = p.description || "";
     $("pf-features").value = (p.features || []).join("\n");
+    setPfImage(p.image || "");
     $("pf-heading").textContent = "Edit product";
     $("pf-submit").textContent = "Save Changes";
     $("pf-cancel").classList.remove("hidden");
@@ -452,6 +467,7 @@
     $("pf-heading").textContent = "Add a new product";
     $("pf-submit").textContent = "Add Product";
     $("pf-cancel").classList.add("hidden");
+    setPfImage("");
   }
   $("pf-cancel").addEventListener("click", resetProductForm);
 
@@ -471,6 +487,7 @@
       brightness: $("pf-brightness").value.trim(),
       connectivity: $("pf-conn").value.trim(),
       warranty: $("pf-warranty").value.trim(),
+      image: $("pf-image").value.trim(),
       theme: $("pf-theme").value,
       description: $("pf-desc").value.trim(),
       features: $("pf-features").value.split("\n").map(function (s) { return s.trim(); }).filter(Boolean)
@@ -542,6 +559,7 @@
       syncToBackend("/api/reset", "POST", {});
       applySettings(); renderProducts(); renderManageList(); resetProductForm();
       toast("Website reset to defaults ✓");
+      setTimeout(function () { location.reload(); }, 80);
     }
   });
 
@@ -898,6 +916,496 @@
     resize();
     if (!reduceMotion) requestAnimationFrame(frame);
   })();
+
+  /* ---------- Website Builder (owner visual editor) ---------- */
+  var BUILDER_SECTIONS = ["hero", "series", "features", "ai-camera", "products", "how", "faq", "contact"];
+  var BUILDER_LABELS = { hero: "Hero", series: "Series", features: "Features", "ai-camera": "AI Camera", products: "Catalogue", how: "How to Enquire", faq: "FAQ", contact: "Contact CTA" };
+  var builderOn = false;
+  var builderSaveTimer = null;
+  var builderFileTarget = null;
+  var builderSavedRange = null;
+  var draggingSectionId = null;
+  var draggingPid = null;
+  var manageDragEl = null;
+
+  function closestSel(el, sel) { return (el && el.closest) ? el.closest(sel) : null; }
+  function ensureBuilderSettings() {
+    var s = state.settings;
+    if (!s.contentOverrides || typeof s.contentOverrides !== "object") s.contentOverrides = {};
+    if (!s.imageOverrides || typeof s.imageOverrides !== "object") s.imageOverrides = {};
+    if (!Array.isArray(s.hiddenSections)) s.hiddenSections = [];
+    if (!Array.isArray(s.sectionOrder)) s.sectionOrder = null;
+    if (!Array.isArray(s.productOrder)) s.productOrder = null;
+    return s;
+  }
+  function applyBuilderOverrides() {
+    var s = ensureBuilderSettings();
+    $all("[data-edit]").forEach(function (el) {
+      if (document.activeElement === el) return;
+      var key = el.getAttribute("data-edit");
+      if (Object.prototype.hasOwnProperty.call(s.contentOverrides, key)) {
+        el.innerHTML = s.contentOverrides[key];
+      }
+    });
+    $all("[data-img]").forEach(function (img) {
+      var key = img.getAttribute("data-img");
+      if (s.imageOverrides[key]) img.src = s.imageOverrides[key];
+    });
+    if (s.sectionOrder && s.sectionOrder.length) {
+      var main = $("home");
+      if (main) {
+        var order = s.sectionOrder.filter(function (id) { return BUILDER_SECTIONS.indexOf(id) !== -1; });
+        BUILDER_SECTIONS.forEach(function (id) { if (order.indexOf(id) === -1) order.push(id); });
+        var els = order.map(function (id) { return document.getElementById(id); }).filter(Boolean);
+        var domOrder = els.slice().sort(function (x, y) { return (x.compareDocumentPosition(y) & 4) ? -1 : 1; }).map(function (e) { return e.id; });
+        if (domOrder.join(",") !== order.join(",")) {
+          els.forEach(function (el, i) { main.insertBefore(el, main.children[i] || null); });
+        }
+      }
+    }
+    BUILDER_SECTIONS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.classList.toggle("builder-hidden-sec", s.hiddenSections.indexOf(id) !== -1);
+    });
+  }
+  function applyProductOrder() {
+    var s = ensureBuilderSettings();
+    if (!s.productOrder || !s.productOrder.length) return;
+    var rank = {};
+    s.productOrder.forEach(function (id, i) { rank[id] = i; });
+    state.products.sort(function (x, y) {
+      var ra = rank.hasOwnProperty(x.id) ? rank[x.id] : 9999;
+      var rb = rank.hasOwnProperty(y.id) ? rank[y.id] : 9999;
+      return ra - rb;
+    });
+  }
+  function builderStatus(txt) { var el = $("builderStatus"); if (el) el.textContent = txt; }
+  function persistBuilderSettingsSoon() {
+    builderStatus("Saving…");
+    clearTimeout(builderSaveTimer);
+    builderSaveTimer = setTimeout(function () {
+      save();
+      if (backendMode && backendToken) {
+        var pub = clone(state.settings);
+        delete pub.ownerPasswordHash;
+        syncToBackend("/api/settings", "PUT", pub);
+      }
+      builderStatus("All changes saved ✓");
+    }, 500);
+  }
+  function saveBuilderEdit(el) {
+    var s = ensureBuilderSettings();
+    var key = el.getAttribute("data-edit");
+    s.contentOverrides[key] = el.innerHTML;
+    if (key === "hero-title-text") s.heroTitle = el.textContent.trim();
+    if (key === "hero-subtitle-text") s.heroSubtitle = el.textContent.trim();
+    persistBuilderSettingsSoon();
+  }
+  function currentSectionOrder() {
+    return BUILDER_SECTIONS.slice().sort(function (x, y) {
+      var ea = document.getElementById(x), eb = document.getElementById(y);
+      if (!ea || !eb) return 0;
+      return (ea.compareDocumentPosition(eb) & 4) ? -1 : 1;
+    });
+  }
+  function saveSectionOrderFromDOM() {
+    ensureBuilderSettings().sectionOrder = currentSectionOrder();
+    persistBuilderSettingsSoon();
+  }
+  function moveSection(id, dir) {
+    var sec = document.getElementById(id);
+    if (!sec || !sec.parentNode) return;
+    var sibs = BUILDER_SECTIONS.map(function (x) { return document.getElementById(x); }).filter(Boolean);
+    var i = sibs.indexOf(sec), j = i + dir;
+    if (j < 0 || j >= sibs.length) return;
+    if (dir < 0) sec.parentNode.insertBefore(sec, sibs[j]);
+    else sec.parentNode.insertBefore(sibs[j], sec);
+    saveSectionOrderFromDOM();
+  }
+  function toggleSectionHidden(id) {
+    var s = ensureBuilderSettings();
+    var i = s.hiddenSections.indexOf(id);
+    if (i === -1) s.hiddenSections.push(id); else s.hiddenSections.splice(i, 1);
+    applyBuilderOverrides();
+    persistBuilderSettingsSoon();
+  }
+  function buildSectionHandles() {
+    BUILDER_SECTIONS.forEach(function (id) {
+      var sec = document.getElementById(id);
+      if (!sec || sec.querySelector(":scope > .section-handle")) return;
+      var h = document.createElement("div");
+      h.className = "section-handle";
+      h.draggable = true;
+      h.setAttribute("data-section", id);
+      h.innerHTML = '<span class="sh-grip" title="Drag to move this section">⠿</span><span>' + (BUILDER_LABELS[id] || id) + '</span>' +
+        '<button type="button" class="sh-btn" data-sh="up" title="Move section up">↑</button>' +
+        '<button type="button" class="sh-btn" data-sh="down" title="Move section down">↓</button>' +
+        '<button type="button" class="sh-btn" data-sh="hide" title="Show / hide this section on the website">👁</button>';
+      sec.appendChild(h);
+    });
+  }
+  function decorateProductCards() {
+    $all("#productGrid .p-card").forEach(function (card) {
+      if (card.querySelector(".card-handle")) return;
+      var btn = card.querySelector("[data-details]");
+      var pid = card.getAttribute("data-pid") || (btn ? btn.getAttribute("data-details") : "");
+      if (pid) card.setAttribute("data-pid", pid);
+      var h = document.createElement("div");
+      h.className = "card-handle";
+      h.draggable = true;
+      h.title = "Drag to reorder products";
+      h.textContent = "⠿ Move";
+      card.appendChild(h);
+    });
+  }
+  function commitProductCardOrder() {
+    var ids = $all("#productGrid .p-card").map(function (c) { return c.getAttribute("data-pid"); }).filter(Boolean);
+    var byId = {};
+    state.products.forEach(function (p) { byId[p.id] = p; });
+    var visibleSet = {};
+    ids.forEach(function (id) { visibleSet[id] = true; });
+    var queue = ids.slice(), out = [];
+    state.products.forEach(function (p) {
+      out.push(visibleSet[p.id] ? (byId[queue.shift()] || p) : p);
+    });
+    state.products = out.filter(Boolean);
+    ensureBuilderSettings().productOrder = state.products.map(function (p) { return p.id; });
+    save();
+    persistBuilderSettingsSoon();
+    if ($("manageDrawer").classList.contains("open")) renderManageList();
+  }
+  function commitManageOrder() {
+    var ids = $all("#manageList .m-item").map(function (it) { return it.getAttribute("data-pid"); }).filter(Boolean);
+    var byId = {};
+    state.products.forEach(function (p) { byId[p.id] = p; });
+    var ordered = ids.map(function (id) { return byId[id]; }).filter(Boolean);
+    state.products.forEach(function (p) { if (ordered.indexOf(p) === -1) ordered.push(p); });
+    state.products = ordered;
+    ensureBuilderSettings().productOrder = state.products.map(function (p) { return p.id; });
+    save();
+    renderProducts();
+    persistBuilderSettingsSoon();
+  }
+  function fileToDataURL(file, cb) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var max = 1100;
+          var w = img.naturalWidth, h = img.naturalHeight;
+          var scale = Math.min(1, max / Math.max(w, h));
+          var canvas = document.createElement("canvas");
+          canvas.width = Math.max(1, Math.round(w * scale));
+          canvas.height = Math.max(1, Math.round(h * scale));
+          canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+          cb(canvas.toDataURL("image/jpeg", 0.82));
+        } catch (e) { cb(reader.result); }
+      };
+      img.onerror = function () { cb(reader.result); };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  }
+  function openBuilderFilePicker(target) {
+    builderFileTarget = target;
+    var f = $("builderFileInput");
+    if (f) { f.value = ""; f.click(); }
+  }
+  function applyBuilderImage(target, url) {
+    if (!target || !url) return;
+    if (target.type === "img") {
+      ensureBuilderSettings().imageOverrides[target.key] = url;
+      $all('img[data-img="' + target.key + '"]').forEach(function (img) { img.src = url; });
+      persistBuilderSettingsSoon();
+      toast("Picture updated ✓");
+    } else if (target.type === "product") {
+      var prod = state.products.filter(function (x) { return x.id === target.id; })[0];
+      if (prod) {
+        prod.image = url;
+        save();
+        renderProducts();
+        if (backendMode && backendToken) syncToBackend("/api/products/" + encodeURIComponent(prod.id), "PUT", prod);
+        toast("Product picture updated ✓");
+      }
+    }
+  }
+  function updatePfPreview() {
+    var inp = $("pf-image"), img = $("pf-preview"), txt = $("pf-dropText");
+    if (!inp || !img) return;
+    var u = inp.value.trim();
+    if (u) {
+      img.src = u;
+      img.classList.remove("hidden");
+      if (txt) txt.classList.add("hidden");
+    } else {
+      img.removeAttribute("src");
+      img.classList.add("hidden");
+      if (txt) txt.classList.remove("hidden");
+    }
+  }
+  function setPfImage(url) {
+    var inp = $("pf-image");
+    if (inp) inp.value = url || "";
+    updatePfPreview();
+  }
+  function handlePfFile(f) {
+    if (!f || !f.type || f.type.indexOf("image/") !== 0) { toast("Please choose an image file."); return; }
+    fileToDataURL(f, function (url) {
+      setPfImage(url);
+      toast("Picture added — remember to click Add/Save product ✓");
+    });
+  }
+  function builderFormat(cmd) {
+    if (!builderSavedRange) { toast("Click some text first, select it, then press B or I."); return; }
+    var sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(builderSavedRange);
+    document.execCommand(cmd, false, null);
+    var n = builderSavedRange.startContainer;
+    var el = (n.nodeType === 1) ? n : n.parentElement;
+    var ed = closestSel(el, "[data-edit]");
+    if (ed) saveBuilderEdit(ed);
+    sel.removeAllRanges();
+    sel.addRange(builderSavedRange);
+  }
+  function setBuilderOn(on) {
+    builderOn = on;
+    document.body.classList.toggle("builder-on", on);
+    var bar = $("builderBar");
+    if (bar) bar.classList.toggle("editing", on);
+    var tg = $("builderToggle");
+    if (tg) { tg.textContent = on ? "✓ Done" : "✏️ Edit Page"; tg.classList.toggle("on", on); }
+    var hint = $("builderHint");
+    if (hint) hint.classList.toggle("hidden", !on);
+    $all("[data-edit]").forEach(function (el) {
+      if (on) { el.setAttribute("contenteditable", "true"); el.setAttribute("spellcheck", "false"); }
+      else { el.removeAttribute("contenteditable"); if (document.activeElement === el) el.blur(); }
+    });
+    if (on) {
+      buildSectionHandles();
+      if (sort !== "featured") {
+        sort = "featured";
+        var ss = $("sortSelect");
+        if (ss) ss.value = "featured";
+        renderProducts();
+      }
+      decorateProductCards();
+      builderStatus("Editing — click text to type");
+      toast("🎨 Builder on — click any text to edit, drag ⠿ to reorder, click a picture to replace it.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } else {
+      persistBuilderSettingsSoon();
+    }
+  }
+  function resetBuilderPage() {
+    if (!confirm("Reset ALL builder edits (page texts, pictures, section order, product order) back to the original website? Your products stay untouched.")) return;
+    var s = ensureBuilderSettings();
+    s.contentOverrides = {};
+    s.imageOverrides = {};
+    s.sectionOrder = null;
+    s.hiddenSections = [];
+    s.productOrder = null;
+    save();
+    persistBuilderSettingsSoon();
+    toast("Page reset — reloading original layout…");
+    setTimeout(function () { location.reload(); }, backendMode ? 1500 : 120);
+  }
+
+  /* builder: toolbar wiring */
+  $("builderToggle").addEventListener("click", function () { setBuilderOn(!builderOn); });
+  $("builderBold").addEventListener("click", function () { builderFormat("bold"); });
+  $("builderItalic").addEventListener("click", function () { builderFormat("italic"); });
+  $("builderAddProduct").addEventListener("click", function () {
+    openManage();
+    setTimeout(function () { var n = $("pf-name"); if (n) n.focus(); }, 250);
+  });
+  $("builderManage").addEventListener("click", function () { openManage(); });
+  $("builderReset").addEventListener("click", resetBuilderPage);
+  $("builderHint").addEventListener("click", function (e) {
+    if (closestSel(e.target, ".bh-done")) setBuilderOn(false);
+  });
+  $("builderFileInput").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f && builderFileTarget) fileToDataURL(f, function (url) { applyBuilderImage(builderFileTarget, url); });
+    e.target.value = "";
+  });
+  var openBuilderBtn = $("openBuilderBtn");
+  if (openBuilderBtn) openBuilderBtn.addEventListener("click", function () {
+    closeManage();
+    setBuilderOn(true);
+  });
+
+  /* builder: inline text editing */
+  document.addEventListener("input", function (e) {
+    if (!builderOn) return;
+    var el = closestSel(e.target, "[data-edit]");
+    if (el) saveBuilderEdit(el);
+  });
+  document.addEventListener("selectionchange", function () {
+    if (!builderOn) return;
+    var sel = window.getSelection();
+    if (sel && sel.rangeCount) {
+      var r = sel.getRangeAt(0);
+      var n = r.startContainer;
+      var el = (n.nodeType === 1) ? n : n.parentElement;
+      if (closestSel(el, "[data-edit]")) builderSavedRange = r.cloneRange();
+    }
+  });
+  document.addEventListener("click", function (e) {
+    var shBtn = closestSel(e.target, ".sh-btn");
+    if (shBtn) {
+      var handle = closestSel(shBtn, ".section-handle");
+      var sid = handle ? handle.getAttribute("data-section") : "";
+      var act = shBtn.getAttribute("data-sh");
+      if (act === "up") moveSection(sid, -1);
+      else if (act === "down") moveSection(sid, 1);
+      else if (act === "hide") {
+        toggleSectionHidden(sid);
+        toast(sid && ensureBuilderSettings().hiddenSections.indexOf(sid) !== -1 ? "Section hidden from visitors (still visible here in the builder)." : "Section shown again.");
+      }
+      return;
+    }
+    if (!builderOn) return;
+    if (closestSel(e.target, "#builderBar") || closestSel(e.target, ".section-handle") ||
+        closestSel(e.target, ".card-handle") || closestSel(e.target, ".builder-hint")) return;
+    var img = closestSel(e.target, "img[data-img]");
+    if (img) {
+      e.preventDefault();
+      openBuilderFilePicker({ type: "img", key: img.getAttribute("data-img") });
+      return;
+    }
+    var photo = closestSel(e.target, ".p-photo");
+    if (photo) {
+      e.preventDefault();
+      var card = closestSel(photo, ".p-card");
+      var pid = card ? card.getAttribute("data-pid") : "";
+      if (pid) openBuilderFilePicker({ type: "product", id: pid });
+      return;
+    }
+    var ed = closestSel(e.target, "[data-edit]");
+    if (ed) {
+      if (closestSel(e.target, "summary") || closestSel(e.target, "a")) e.preventDefault();
+      return;
+    }
+    if (closestSel(e.target, "a,button,summary,input,select,textarea")) e.preventDefault();
+  }, true);
+
+  /* builder: drag sections */
+  document.addEventListener("dragstart", function (e) {
+    var h = closestSel(e.target, ".section-handle");
+    if (h) {
+      draggingSectionId = h.getAttribute("data-section");
+      try { e.dataTransfer.setData("text/plain", draggingSectionId); } catch (err) { /* ignore */ }
+      e.dataTransfer.effectAllowed = "move";
+    }
+  });
+  document.addEventListener("dragover", function (e) {
+    if (!builderOn || !draggingSectionId) return;
+    var el = e.target;
+    while (el && BUILDER_SECTIONS.indexOf(el.id) === -1) el = el.parentElement;
+    if (!el || el.id === draggingSectionId) return;
+    e.preventDefault();
+    var rect = el.getBoundingClientRect();
+    var after = e.clientY > rect.top + rect.height / 2;
+    var dragEl = document.getElementById(draggingSectionId);
+    if (dragEl) {
+      if (after) el.parentNode.insertBefore(dragEl, el.nextSibling);
+      else el.parentNode.insertBefore(dragEl, el);
+    }
+    $all("main>section.builder-drop").forEach(function (x) { x.classList.remove("builder-drop"); });
+    el.classList.add("builder-drop");
+  });
+  document.addEventListener("dragend", function (e) {
+    if (draggingSectionId) {
+      saveSectionOrderFromDOM();
+      draggingSectionId = null;
+    }
+    $all("main>section.builder-drop").forEach(function (x) { x.classList.remove("builder-drop"); });
+  });
+
+  /* builder: drag product cards */
+  $("productGrid").addEventListener("dragstart", function (e) {
+    var h = closestSel(e.target, ".card-handle");
+    if (!h) return;
+    var card = closestSel(h, ".p-card");
+    draggingPid = card ? card.getAttribute("data-pid") : null;
+    try { e.dataTransfer.setData("text/plain", draggingPid || ""); } catch (err) { /* ignore */ }
+    e.dataTransfer.effectAllowed = "move";
+  });
+  $("productGrid").addEventListener("dragover", function (e) {
+    if (!draggingPid) return;
+    var card = closestSel(e.target, ".p-card");
+    if (!card || card.getAttribute("data-pid") === draggingPid) return;
+    e.preventDefault();
+    var dragCard = null;
+    $all("#productGrid .p-card").forEach(function (c) { if (c.getAttribute("data-pid") === draggingPid) dragCard = c; });
+    if (!dragCard) return;
+    var rect = card.getBoundingClientRect();
+    var after = e.clientY > rect.top + rect.height / 2;
+    if (after) card.parentNode.insertBefore(dragCard, card.nextSibling);
+    else card.parentNode.insertBefore(dragCard, card);
+    $all("#productGrid .p-card.builder-drop").forEach(function (x) { x.classList.remove("builder-drop"); });
+    card.classList.add("builder-drop");
+  });
+  $("productGrid").addEventListener("dragend", function () {
+    if (draggingPid) {
+      commitProductCardOrder();
+      draggingPid = null;
+    }
+    $all("#productGrid .p-card.builder-drop").forEach(function (x) { x.classList.remove("builder-drop"); });
+  });
+
+  /* manage: drag-to-reorder product list */
+  $("manageList").addEventListener("dragstart", function (e) {
+    var h = closestSel(e.target, ".m-drag");
+    if (!h) return;
+    manageDragEl = closestSel(h, ".m-item");
+    if (manageDragEl) manageDragEl.classList.add("dragging");
+    try { e.dataTransfer.setData("text/plain", ""); } catch (err) { /* ignore */ }
+    e.dataTransfer.effectAllowed = "move";
+  });
+  $("manageList").addEventListener("dragover", function (e) {
+    if (!manageDragEl) return;
+    var item = closestSel(e.target, ".m-item");
+    if (!item || item === manageDragEl) return;
+    e.preventDefault();
+    var rect = item.getBoundingClientRect();
+    if (e.clientY > rect.top + rect.height / 2) item.parentNode.insertBefore(manageDragEl, item.nextSibling);
+    else item.parentNode.insertBefore(manageDragEl, item);
+    $all("#manageList .m-item.builder-drop").forEach(function (x) { x.classList.remove("builder-drop"); });
+    item.classList.add("builder-drop");
+  });
+  $("manageList").addEventListener("dragend", function () {
+    if (manageDragEl) {
+      manageDragEl.classList.remove("dragging");
+      manageDragEl = null;
+      $all("#manageList .m-item.builder-drop").forEach(function (x) { x.classList.remove("builder-drop"); });
+      commitManageOrder();
+      toast("Catalogue order saved ✓");
+    }
+  });
+
+  /* manage: product picture dropzone */
+  var pfDrop = $("pf-drop");
+  if (pfDrop) {
+    pfDrop.addEventListener("click", function (e) { e.preventDefault(); $("pf-file").click(); });
+    pfDrop.addEventListener("dragover", function (e) { e.preventDefault(); pfDrop.classList.add("drag-over"); });
+    pfDrop.addEventListener("dragleave", function () { pfDrop.classList.remove("drag-over"); });
+    pfDrop.addEventListener("drop", function (e) {
+      e.preventDefault();
+      pfDrop.classList.remove("drag-over");
+      var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) handlePfFile(f);
+    });
+  }
+  $("pf-file").addEventListener("change", function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) handlePfFile(f);
+    e.target.value = "";
+  });
+  $("pf-image").addEventListener("input", updatePfPreview);
+
 
   /* ---------- init ---------- */
   $("year").textContent = new Date().getFullYear();

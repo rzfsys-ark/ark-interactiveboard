@@ -104,3 +104,24 @@ Endpoints: `GET /api/health`, `GET /api/products`, `GET /api/settings`,
   Fly.io, a VPS…) with env vars `PORT` and a strong `OWNER_PASSWORD`;
   import those same settings into Manage once, then point your domain at it
   (and update the SEO canonical URLs).
+
+## Website Builder (visual editor)
+
+Log in as owner and a **Website Builder** toolbar appears at the bottom of
+the page. Click **Edit Page**, then:
+
+- **Click any text** (headings, paragraphs, FAQ, feature cards…) and type —
+  edits auto-save. Use **B** / **I** in the toolbar to bold/italicise a selection.
+- **Drag the ⠿ handle** on any section to reorder page sections, or use its
+  ↑ / ↓ buttons; the 👁 button hides a section from visitors.
+- **Drag product cards** on the catalogue to set the product order.
+- **Click any picture** (hero, series photos, AI room, product cards) to
+  replace it with your own uploaded photo.
+- **+ Product** opens Manage, where the product form now has a
+  **picture dropzone** (drag & drop or click to browse), plus an image-URL
+  field. The Manage product list also supports drag-to-reorder.
+- **Reset page** restores the original texts/pictures/layout (products are kept).
+
+Builder changes are stored with the site settings: in your browser
+(localStorage) and — when the backend is running — on the server, so
+visitors see the edited page too.
