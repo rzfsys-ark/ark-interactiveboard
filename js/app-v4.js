@@ -797,14 +797,16 @@
         setFramePos(frame, Math.max(1, PEOPLE[sp].x - 10.5), 24, 21, 62);
         frameTag.textContent = "TRACKING · " + PEOPLE[sp].name.toUpperCase();
         hud.textContent = "Tracking " + PEOPLE[sp].name + " — voice located";
-        setWorld(PEOPLE[sp].x, 46, 2);
+        setWorld(PEOPLE[sp].x, 44, 2);
       } else if (aiMode === "focus") {
         setFramePos(frame, Math.max(1, PEOPLE[sp].x - 3), 27, 22, 53);
         setFramePos(frame2, Math.max(1, PEOPLE[sp2].x - 10.5), 24, 21, 62);
         frameTag.textContent = "FOCUS · " + PEOPLE[sp].name.toUpperCase();
         frameTag2.textContent = "FOCUS · " + PEOPLE[sp2].name.toUpperCase();
         hud.textContent = "Close-ups: " + PEOPLE[sp].name + " + " + PEOPLE[sp2].name;
-        setWorld((PEOPLE[sp].x + PEOPLE[sp2].x) / 2, 46, 2.15);
+        var focusSpan = Math.abs(PEOPLE[sp].x - PEOPLE[sp2].x);
+        var focusZoom = Math.max(1.25, Math.min(1.9, 100 / (focusSpan + 36)));
+        setWorld((PEOPLE[sp].x + PEOPLE[sp2].x) / 2, 44, focusZoom);
       } else {
         setFramePos(frame, 3, 24, 52, 62);
         frameTag.textContent = "INSIDE THE FENCE";
