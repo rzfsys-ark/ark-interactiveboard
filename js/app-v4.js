@@ -240,7 +240,8 @@
 
   function matchesFilter(p) {
     if (filter === "all") return true;
-    return String(p.category || "").trim().toLowerCase() === String(filter).trim().toLowerCase();
+    var cat = String(p.category || "").trim().toLowerCase();
+    return String(filter).split("|").some(function (f) { return cat === f.trim().toLowerCase(); });
   }
   function renderFilterChips() {
     var cats = [];
@@ -628,7 +629,7 @@
   });
   $all("[data-series-link]").forEach(function (link) {
     link.addEventListener("click", function () {
-      var wantedCat = link.getAttribute("data-series-link") === "v7" ? "V7 Series" : "E3 Series";
+      var wantedCat = link.getAttribute("data-series-link") === "v7" ? "V7 Series|V7 MTR Series" : "E3A Series|E3C Series";
       var found = state.products.filter(function (p) {
         return String(p.category || "").trim().toLowerCase() === wantedCat.toLowerCase();
       })[0];
