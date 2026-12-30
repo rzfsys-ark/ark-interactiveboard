@@ -12,9 +12,9 @@
 window.ARK_DEFAULTS = {
   settings: {
     businessName: "ARK Interactive Board",
-    heroTitle: "MAXHUB Displays for Brilliant Lessons & Meetings",
+    heroTitle: "Interactive brilliance for every room.",
     heroSubtitle:
-      "Meet the MAXHUB E3 Series built for education and the premium XBoard V7 with its intelligent AI camera. Browse every model below and get a quotation instantly on WhatsApp.",
+      "From classroom-ready E3 to the AI-camera XBoard V7 — stunning 4K touch displays that make lessons flow and meetings feel effortless. Tap Enquire for an instant WhatsApp quotation.",
     whatsappNumber: "0123510815",
     phoneDisplay: "+60 12-351 0815",
     email: "",
