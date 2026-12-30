@@ -107,13 +107,13 @@ Endpoints: `GET /api/health`, `GET /api/products`, `GET /api/settings`,
 
 ## Website Builder (visual editor)
 
-Log in as owner and a **Website Builder** toolbar appears at the bottom of
-the page. Click **Edit Page**, then:
+Log in as owner and a **Website Builder** sidebar appears on the left
+(collapsible with the ‹ button — reopen it from the edge tab). Click **Edit Page**, then:
 
 - **Click any text** (headings, paragraphs, FAQ, feature cards…) and type —
   edits auto-save. Use **B** / **I** in the toolbar to bold/italicise a selection.
-- **Drag the ⠿ handle** on any section to reorder page sections, or use its
-  ↑ / ↓ buttons; the 👁 button hides a section from visitors.
+- **Drag to reorder** — use the sidebar's **Page sections (layers) list**
+  (drag rows, or ↑ / ↓ buttons), or the on-page ⠿ handles. 👁 hides a section.
 - **Drag product cards** on the catalogue to set the product order.
 - **Click any picture** (hero, series photos, AI room, product cards) to
   replace it with your own uploaded photo.

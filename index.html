@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23818cf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/main-v4.css?v=20261234" />
+<link rel="stylesheet" href="css/main-v4.css?v=20261235" />
 
 <!-- ===== SEO ===== -->
 <meta name="keywords" content="MAXHUB E3, MAXHUB XBoard V7, interactive board Malaysia, smart board, interactive display, AI camera board, 4K touch display, classroom display, meeting room display" />
@@ -418,17 +418,40 @@
 </a>
 
 <!-- ============ PRODUCT MODAL ============ -->
-<!-- Website Builder toolbar (owner only, appears after login) -->
-<div id="builderBar" class="builder-bar manage-only hidden">
-  <span class="builder-logo">🛠 Website Builder</span>
-  <button type="button" id="builderToggle" class="builder-btn primary">✏️ Edit Page</button>
-  <button type="button" id="builderBold" class="builder-btn fmt" title="Bold selected text">B</button>
-  <button type="button" id="builderItalic" class="builder-btn fmt" title="Italic selected text"><i>I</i></button>
-  <button type="button" id="builderAddProduct" class="builder-btn">+ Product</button>
-  <button type="button" id="builderManage" class="builder-btn">☰ Manage</button>
-  <span id="builderStatus" class="builder-status">Not editing</span>
-  <button type="button" id="builderReset" class="builder-btn danger" title="Restore original page texts, pictures and layout">Reset page</button>
-</div>
+<!-- Website Builder sidebar (owner only, appears after login) -->
+<aside id="builderBar" class="builder-side manage-only hidden" aria-label="Website builder panel">
+  <div class="builder-side-head">
+    <span class="builder-logo">🛠 Website Builder</span>
+    <button type="button" id="builderCollapse" class="builder-icon-btn" title="Collapse panel">‹</button>
+  </div>
+  <div class="builder-side-body">
+    <button type="button" id="builderToggle" class="builder-btn primary block">✏️ Edit Page</button>
+    <div class="builder-group">
+      <div class="builder-group-title">Format text</div>
+      <div class="builder-row">
+        <button type="button" id="builderBold" class="builder-btn fmt" title="Bold selected text">B</button>
+        <button type="button" id="builderItalic" class="builder-btn fmt" title="Italic selected text"><i>I</i></button>
+        <span id="builderStatus" class="builder-status">Not editing</span>
+      </div>
+      <p class="builder-note">Click text on the page to edit it. Select some words, then press B or I.</p>
+    </div>
+    <div class="builder-group">
+      <div class="builder-group-title">Quick actions</div>
+      <button type="button" id="builderAddProduct" class="builder-btn block">+ Add Product</button>
+      <button type="button" id="builderManage" class="builder-btn block">☰ Manage Catalogue</button>
+    </div>
+    <div class="builder-group">
+      <div class="builder-group-title">Page sections — drag to reorder</div>
+      <div id="builderLayers" class="builder-layers"></div>
+      <p class="builder-note">👁 hides a section from visitors. You can also drag the ⠿ handles on the page itself.</p>
+    </div>
+    <div class="builder-group">
+      <div class="builder-group-title">Page</div>
+      <button type="button" id="builderReset" class="builder-btn danger block" title="Restore original page texts, pictures and layout">Reset page edits</button>
+    </div>
+  </div>
+</aside>
+<button type="button" id="builderOpenTab" class="builder-tab manage-only hidden" title="Open Website Builder">🛠<span>Builder</span></button>
 <div id="builderHint" class="builder-hint hidden">Click any text to type · Drag <b>⠿</b> handles to reorder sections &amp; products · Click a picture to replace it · <span class="bh-done">Done ✓</span></div>
 <input type="file" id="builderFileInput" accept="image/*" class="hidden" />
 
@@ -591,7 +614,7 @@
 
 <div class="toast hidden" id="toast" role="status"></div>
 
-<script src="js/data-v4.js?v=20261234"></script>
-<script src="js/app-v4.js?v=20261234"></script>
+<script src="js/data-v4.js?v=20261235"></script>
+<script src="js/app-v4.js?v=20261235"></script>
 </body>
 </html>

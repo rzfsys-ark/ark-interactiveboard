@@ -45,7 +45,16 @@
     if (loginBtn) loginBtn.classList.toggle("hidden", on);
     var bb = $("builderBar");
     if (bb) bb.classList.toggle("hidden", !on);
-    if (!on && builderOn) setBuilderOn(false);
+    if (on) {
+      document.body.classList.toggle("builder-panel-open", !builderCollapsed);
+      if (bb) bb.classList.toggle("collapsed", builderCollapsed);
+      var tab = $("builderOpenTab");
+      if (tab) tab.classList.toggle("hidden", !builderCollapsed);
+      buildBuilderLayers();
+    } else {
+      document.body.classList.remove("builder-panel-open");
+      if (builderOn) setBuilderOn(false);
+    }
   }
   function setOwner(on) {
     try { if (on) localStorage.setItem(SESSION_KEY, "1"); else localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
@@ -921,6 +930,8 @@
   var BUILDER_SECTIONS = ["hero", "series", "features", "ai-camera", "products", "how", "faq", "contact"];
   var BUILDER_LABELS = { hero: "Hero", series: "Series", features: "Features", "ai-camera": "AI Camera", products: "Catalogue", how: "How to Enquire", faq: "FAQ", contact: "Contact CTA" };
   var builderOn = false;
+  var builderCollapsed = false;
+  try { builderCollapsed = localStorage.getItem("ark-builder-collapsed") === "1"; } catch (e) { builderCollapsed = false; }
   var builderSaveTimer = null;
   var builderFileTarget = null;
   var builderSavedRange = null;
@@ -967,6 +978,7 @@
       var el = document.getElementById(id);
       if (el) el.classList.toggle("builder-hidden-sec", s.hiddenSections.indexOf(id) !== -1);
     });
+    buildBuilderLayers();
   }
   function applyProductOrder() {
     var s = ensureBuilderSettings();
@@ -1011,6 +1023,7 @@
   function saveSectionOrderFromDOM() {
     ensureBuilderSettings().sectionOrder = currentSectionOrder();
     persistBuilderSettingsSoon();
+    buildBuilderLayers();
   }
   function moveSection(id, dir) {
     var sec = document.getElementById(id);
@@ -1043,6 +1056,30 @@
         '<button type="button" class="sh-btn" data-sh="hide" title="Show / hide this section on the website">👁</button>';
       sec.appendChild(h);
     });
+  }
+  function buildBuilderLayers() {
+    var box = $("builderLayers");
+    if (!box) return;
+    var s = ensureBuilderSettings();
+    box.innerHTML = currentSectionOrder().map(function (id) {
+      var hidden = s.hiddenSections.indexOf(id) !== -1;
+      return '<div class="layer-row' + (hidden ? ' is-hidden' : '') + '" draggable="true" data-section="' + id + '">' +
+        '<span class="layer-grip" title="Drag to reorder this section">⠿</span>' +
+        '<span class="layer-name">' + (BUILDER_LABELS[id] || id) + '</span>' +
+        '<button type="button" class="layer-btn" data-lact="up" title="Move up">↑</button>' +
+        '<button type="button" class="layer-btn" data-lact="down" title="Move down">↓</button>' +
+        '<button type="button" class="layer-btn" data-lact="hide" title="Show / hide section">' + (hidden ? "🚫" : "👁") + '</button></div>';
+    }).join("");
+  }
+  function setBuilderCollapsed(c) {
+    builderCollapsed = c;
+    try { localStorage.setItem("ark-builder-collapsed", c ? "1" : "0"); } catch (e) { /* ignore */ }
+    var bar = $("builderBar");
+    if (bar) bar.classList.toggle("collapsed", c);
+    var tab = $("builderOpenTab");
+    if (tab) tab.classList.toggle("hidden", !c);
+    document.body.classList.toggle("builder-panel-open", !c);
+    buildBuilderLayers();
   }
   function decorateProductCards() {
     $all("#productGrid .p-card").forEach(function (card) {
@@ -1213,6 +1250,8 @@
   }
 
   /* builder: toolbar wiring */
+  $("builderCollapse").addEventListener("click", function () { setBuilderCollapsed(true); });
+  $("builderOpenTab").addEventListener("click", function () { setBuilderCollapsed(false); });
   $("builderToggle").addEventListener("click", function () { setBuilderOn(!builderOn); });
   $("builderBold").addEventListener("click", function () { builderFormat("bold"); });
   $("builderItalic").addEventListener("click", function () { builderFormat("italic"); });
@@ -1267,7 +1306,7 @@
       return;
     }
     if (!builderOn) return;
-    if (closestSel(e.target, "#builderBar") || closestSel(e.target, ".section-handle") ||
+    if (closestSel(e.target, "#builderBar") || closestSel(e.target, "#builderOpenTab") || closestSel(e.target, ".section-handle") ||
         closestSel(e.target, ".card-handle") || closestSel(e.target, ".builder-hint")) return;
     var img = closestSel(e.target, "img[data-img]");
     if (img) {
@@ -1290,6 +1329,52 @@
     }
     if (closestSel(e.target, "a,button,summary,input,select,textarea")) e.preventDefault();
   }, true);
+
+  /* builder sidebar: layers list (drag rows to reorder sections) */
+  var layerDragEl = null;
+  var layersBox = $("builderLayers");
+  layersBox.addEventListener("click", function (e) {
+    var b = closestSel(e.target, ".layer-btn");
+    if (!b) return;
+    var row = closestSel(b, ".layer-row");
+    var sid = row ? row.getAttribute("data-section") : "";
+    var act = b.getAttribute("data-lact");
+    if (act === "up") moveSection(sid, -1);
+    else if (act === "down") moveSection(sid, 1);
+    else if (act === "hide") toggleSectionHidden(sid);
+  });
+  layersBox.addEventListener("dragstart", function (e) {
+    var row = closestSel(e.target, ".layer-row");
+    if (!row) return;
+    layerDragEl = row;
+    row.classList.add("dragging");
+    try { e.dataTransfer.setData("text/plain", row.getAttribute("data-section") || ""); } catch (err) { /* ignore */ }
+    e.dataTransfer.effectAllowed = "move";
+  });
+  layersBox.addEventListener("dragover", function (e) {
+    if (!layerDragEl) return;
+    var row = closestSel(e.target, ".layer-row");
+    if (!row || row === layerDragEl) return;
+    e.preventDefault();
+    var rect = row.getBoundingClientRect();
+    if (e.clientY > rect.top + rect.height / 2) row.parentNode.insertBefore(layerDragEl, row.nextSibling);
+    else row.parentNode.insertBefore(layerDragEl, row);
+    $all("#builderLayers .layer-row.builder-drop").forEach(function (x) { x.classList.remove("builder-drop"); });
+    row.classList.add("builder-drop");
+  });
+  layersBox.addEventListener("dragend", function () {
+    if (!layerDragEl) return;
+    layerDragEl.classList.remove("dragging");
+    layerDragEl = null;
+    $all("#builderLayers .layer-row.builder-drop").forEach(function (x) { x.classList.remove("builder-drop"); });
+    var ids = $all("#builderLayers .layer-row").map(function (r) { return r.getAttribute("data-section"); }).filter(Boolean);
+    var main = $("home");
+    if (main) {
+      ids.map(function (id) { return document.getElementById(id); }).filter(Boolean)
+        .forEach(function (el, i) { main.insertBefore(el, main.children[i] || null); });
+    }
+    saveSectionOrderFromDOM();
+  });
 
   /* builder: drag sections */
   document.addEventListener("dragstart", function (e) {
