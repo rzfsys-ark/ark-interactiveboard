@@ -111,7 +111,7 @@ function readBody(req) {
     const chunks = [];
     req.on("data", (chunk) => {
       size += chunk.length;
-      if (size > 1024 * 1024) { reject(new Error("body too large")); req.destroy(); return; }
+      if (size > 4 * 1024 * 1024) { reject(new Error("body too large")); req.destroy(); return; }
       chunks.push(chunk);
     });
     req.on("end", () => {

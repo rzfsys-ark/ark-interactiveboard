@@ -11,7 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2322d3ee'/%3E%3Cstop offset='1' stop-color='%23818cf8'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Ctext x='32' y='44' font-family='Arial' font-size='34' font-weight='bold' fill='white' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="css/main-v4.css?v=20261233" />
+<link rel="stylesheet" href="css/main-v4.css?v=20261234" />
 
 <!-- ===== SEO ===== -->
 <meta name="keywords" content="MAXHUB E3, MAXHUB XBoard V7, interactive board Malaysia, smart board, interactive display, AI camera board, 4K touch display, classroom display, meeting room display" />
@@ -129,12 +129,12 @@
 
 <main id="home">
   <!-- ============ HERO ============ -->
-  <section class="hero">
+  <section class="hero" id="hero">
     <div class="wrap hero-grid">
       <div class="hero-copy reveal in">
-        <span class="eyebrow"><span class="dot-live"></span> MAXHUB E3 Series · XBoard V7 · Malaysia-Wide Delivery</span>
-        <h1 data-bind="heroTitle">The Interactive Board That Makes Ideas Click</h1>
-        <p data-bind="heroSubtitle">Crystal-clear 4K interactive displays for classrooms, meeting rooms and training centres.</p>
+        <span class="eyebrow" data-edit="hero-eyebrow"><span class="dot-live"></span> MAXHUB E3 Series · XBoard V7 · Malaysia-Wide Delivery</span>
+        <h1 data-bind="heroTitle" data-edit="hero-title-text">The Interactive Board That Makes Ideas Click</h1>
+        <p data-bind="heroSubtitle" data-edit="hero-subtitle-text">Crystal-clear 4K interactive displays for classrooms, meeting rooms and training centres.</p>
         <div class="hero-ctas">
           <a href="#products" class="btn btn-primary btn-lg">Browse Catalogue
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -145,17 +145,17 @@
           </a>
         </div>
         <div class="hero-stats">
-          <div><strong><span data-count="50">0</span>MP</strong><span>AI Camera · V7</span></div>
-          <div><strong><span data-count="15">0</span>m</strong><span>Voice Pick-up · 16-mic</span></div>
-          <div><strong><span data-count="98">0</span>%</strong><span>sRGB Colour · E3</span></div>
-          <div><strong><span data-count="3">0</span> yrs</strong><span>Advanced Replacement</span></div>
+          <div><strong><span data-count="50">0</span>MP</strong><span data-edit="stat1-label">AI Camera · V7</span></div>
+          <div><strong><span data-count="15">0</span>m</strong><span data-edit="stat2-label">Voice Pick-up · 16-mic</span></div>
+          <div><strong><span data-count="98">0</span>%</strong><span data-edit="stat3-label">sRGB Colour · E3</span></div>
+          <div><strong><span data-count="3">0</span> yrs</strong><span data-edit="stat4-label">Advanced Replacement</span></div>
         </div>
       </div>
 
       <div class="hero-visual reveal in">
         <div class="tilt-zone" id="tiltZone">
           <div class="hero-board" id="heroBoard">
-            <div class="hb-screen"><img class="hb-photo" src="assets/products/hero-main.jpg" alt="MAXHUB XBoard V7 interactive board in a modern meeting room" width="1280" height="720" fetchpriority="high" decoding="async"></div>
+            <div class="hb-screen"><img class="hb-photo" src="assets/products/hero-main.jpg" alt="MAXHUB XBoard V7 interactive board in a modern meeting room" width="1280" height="720" fetchpriority="high" decoding="async" data-img="hero-photo"></div>
             <div class="hb-neck"></div><div class="hb-base"></div>
           </div>
           <span class="chip c1 float-a"><b>98% sRGB</b> True 4K Colour</span>
@@ -173,18 +173,18 @@
   <section class="section" id="series">
     <div class="wrap">
       <div class="section-head reveal">
-        <span class="eyebrow">Choose Your Series</span>
-        <h2>E3 for education. V7 for meetings that mean business.</h2>
-        <p>Two MAXHUB families, one goal — rooms where technology disappears and people just connect, teach and create.</p>
+        <span class="eyebrow" data-edit="series-eyebrow">Choose Your Series</span>
+        <h2 data-edit="series-title">E3 for education. V7 for meetings that mean business.</h2>
+        <p data-edit="series-intro">Two MAXHUB families, one goal — rooms where technology disappears and people just connect, teach and create.</p>
       </div>
       <div class="series-grid">
         <article class="series-card reveal">
           <div class="series-band band-e3">
-            <small>For Education · Evolve Learning</small>
-            <h3>MAXHUB E3 Series</h3>
-            <p>The complete 4K classroom solution — brilliant colour, gentle eye-care and AI tools that make every lesson click.</p>
+            <small data-edit="e3-band-small">For Education · Evolve Learning</small>
+            <h3 data-edit="e3-band-title">MAXHUB E3 Series</h3>
+            <p data-edit="e3-band-text">The complete 4K classroom solution — brilliant colour, gentle eye-care and AI tools that make every lesson click.</p>
           </div>
-          <div class="series-photo"><img src="assets/products/e3.jpg" alt="MAXHUB E3 Series interactive board" loading="lazy"></div>
+          <div class="series-photo"><img src="assets/products/e3.jpg" alt="MAXHUB E3 Series interactive board" loading="lazy" data-img="e3-series-photo"></div>
           <div class="series-body">
             <ul class="series-list">
               <li><b>65″ · 75″ · 86″</b> 4K displays with 98% sRGB, 10-bit colour (ΔE ≤ 1)</li>
@@ -201,11 +201,11 @@
         </article>
         <article class="series-card reveal">
           <div class="series-band band-v7">
-            <small>For Premium Meetings · AI Camera</small>
-            <h3>MAXHUB XBoard V7 Series</h3>
-            <p>The Windows-based all-in-one with an AI Trident camera that sees everyone, hears every voice and frames the perfect shot.</p>
+            <small data-edit="v7-band-small">For Premium Meetings · AI Camera</small>
+            <h3 data-edit="v7-band-title">MAXHUB XBoard V7 Series</h3>
+            <p data-edit="v7-band-text">The Windows-based all-in-one with an AI Trident camera that sees everyone, hears every voice and frames the perfect shot.</p>
           </div>
-          <div class="series-photo"><img src="assets/products/meeting.jpg" alt="MAXHUB XBoard V7 in a meeting room" loading="lazy"></div>
+          <div class="series-photo"><img src="assets/products/meeting.jpg" alt="MAXHUB XBoard V7 in a meeting room" loading="lazy" data-img="v7-series-photo"></div>
           <div class="series-body">
             <ul class="series-list">
               <li><b>55″ · 65″ · 75″ · 86″</b> non-glare 4K (90% NTSC), 50-point touch</li>
@@ -228,17 +228,17 @@
   <section class="section" id="features">
     <div class="wrap">
       <div class="section-head reveal">
-        <span class="eyebrow">Why ARK</span>
-        <h2>Two series, one goal: effortless collaboration</h2>
-        <p>From the E3’s AI-powered teaching tools to the V7’s intelligent camera, every MAXHUB series is ready to work straight out of the box.</p>
+        <span class="eyebrow" data-edit="features-eyebrow">Why ARK</span>
+        <h2 data-edit="features-title">Two series, one goal: effortless collaboration</h2>
+        <p data-edit="features-intro">From the E3’s AI-powered teaching tools to the V7’s intelligent camera, every MAXHUB series is ready to work straight out of the box.</p>
       </div>
       <div class="feat-grid">
-        <article class="feat reveal"><div class="feat-ic ic-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>True 4K, Gentle on Eyes</h3><p>The E3’s 98% sRGB 10-bit panel paints lessons in vivid, accurate colour, while TÜV-certified low-blue-light and flicker-free DC dimming protect eyes through long school days.</p></article>
-        <article class="feat reveal"><div class="feat-ic ic-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11.5a5.5 5.5 0 1 1 6.4 5.3"/><path d="M3 21l3.5-1L8 16.5"/><circle cx="15" cy="8" r="3.5"/></svg></div><h3>Think&amp;Ink Natural Writing</h3><p>Pen tip, pen tail, finger or palm — the screen knows the difference. With up to 40 touch points on E3 and 50 on V7, plus ±1.5mm precision, writing feels like pen on paper.</p></article>
-        <article class="feat reveal"><div class="feat-ic ic-emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg></div><h3>AI That Helps Teachers Teach</h3><p>E3’s dedicated AI engine powers Class Pro courseware, instant Ask AI answers, Circle&amp;GO visual search and live multilingual subtitles — more teaching, less prep.</p></article>
-        <article class="feat reveal"><div class="feat-ic ic-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.2"/></svg></div><h3>V7 AI Camera: Every Face, Every Voice</h3><p>A 50MP AI Trident camera with auto-framing, speaker tracking and intelligent focus makes remote colleagues feel like they’re right in the room.</p></article>
-        <article class="feat reveal"><div class="feat-ic ic-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11a8 8 0 0 1 16 0"/><path d="M4 11v3a2 2 0 0 0 2 2h1v-7H6a2 2 0 0 0-2 2zM20 11v3a2 2 0 0 1-2 2h-1v-7h1a2 2 0 0 1 2 2z"/><path d="M16 17v1a3 3 0 0 1-3 3h-1"/></svg></div><h3>Hear and Be Heard, Clearly</h3><p>E3’s Skywave 2.2-channel, four-speaker sound fills the classroom, while V7’s 16-mic array captures voices from 15 metres and cancels noise.</p></article>
-        <article class="feat reveal"><div class="feat-ic ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/><path d="M1.5 9a15 15 0 0 1 21 0"/></svg></div><h3>Share From Any Device</h3><p>Cast wirelessly with MAXHUB Connect, bring your own meeting (BYOM) on V7, or try instant Sonic Share and P2P mirroring — no cables, no Wi-Fi fuss.</p></article>
+        <article class="feat reveal"><div class="feat-ic ic-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><h3 data-edit="feat1-title">True 4K, Gentle on Eyes</h3><p data-edit="feat1-text">The E3’s 98% sRGB 10-bit panel paints lessons in vivid, accurate colour, while TÜV-certified low-blue-light and flicker-free DC dimming protect eyes through long school days.</p></article>
+        <article class="feat reveal"><div class="feat-ic ic-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 11.5a5.5 5.5 0 1 1 6.4 5.3"/><path d="M3 21l3.5-1L8 16.5"/><circle cx="15" cy="8" r="3.5"/></svg></div><h3 data-edit="feat2-title">Think&amp;Ink Natural Writing</h3><p data-edit="feat2-text">Pen tip, pen tail, finger or palm — the screen knows the difference. With up to 40 touch points on E3 and 50 on V7, plus ±1.5mm precision, writing feels like pen on paper.</p></article>
+        <article class="feat reveal"><div class="feat-ic ic-emerald"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.9L12 15.5l-1.9-4.6L5.5 9l4.6-1.4L12 3z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8.8-2z"/></svg></div><h3 data-edit="feat3-title">AI That Helps Teachers Teach</h3><p data-edit="feat3-text">E3’s dedicated AI engine powers Class Pro courseware, instant Ask AI answers, Circle&amp;GO visual search and live multilingual subtitles — more teaching, less prep.</p></article>
+        <article class="feat reveal"><div class="feat-ic ic-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.2"/></svg></div><h3 data-edit="feat4-title">V7 AI Camera: Every Face, Every Voice</h3><p data-edit="feat4-text">A 50MP AI Trident camera with auto-framing, speaker tracking and intelligent focus makes remote colleagues feel like they’re right in the room.</p></article>
+        <article class="feat reveal"><div class="feat-ic ic-rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11a8 8 0 0 1 16 0"/><path d="M4 11v3a2 2 0 0 0 2 2h1v-7H6a2 2 0 0 0-2 2zM20 11v3a2 2 0 0 1-2 2h-1v-7h1a2 2 0 0 1 2 2z"/><path d="M16 17v1a3 3 0 0 1-3 3h-1"/></svg></div><h3 data-edit="feat5-title">Hear and Be Heard, Clearly</h3><p data-edit="feat5-text">E3’s Skywave 2.2-channel, four-speaker sound fills the classroom, while V7’s 16-mic array captures voices from 15 metres and cancels noise.</p></article>
+        <article class="feat reveal"><div class="feat-ic ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 12.55a11 11 0 0 1 14.08 0M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1" fill="currentColor"/><path d="M1.5 9a15 15 0 0 1 21 0"/></svg></div><h3 data-edit="feat6-title">Share From Any Device</h3><p data-edit="feat6-text">Cast wirelessly with MAXHUB Connect, bring your own meeting (BYOM) on V7, or try instant Sonic Share and P2P mirroring — no cables, no Wi-Fi fuss.</p></article>
       
       </div>
     </div>
@@ -248,9 +248,9 @@
   <section class="section ai-sec" id="ai-camera">
     <div class="wrap">
       <div class="section-head reveal">
-        <span class="eyebrow">XBoard V7 · AI Trident Lens System</span>
-        <h2>The camera that follows the conversation</h2>
-        <p>Every XBoard V7 carries a 50MP AI camera with 2× optical and 5× hybrid zoom. It watches the room, detects every participant and listens through a 16-microphone array — then frames the perfect shot, automatically. Try the live demo:</p>
+        <span class="eyebrow" data-edit="ai-eyebrow">XBoard V7 · AI Trident Lens System</span>
+        <h2 data-edit="ai-title">The camera that follows the conversation</h2>
+        <p data-edit="ai-intro">Every XBoard V7 carries a 50MP AI camera with 2× optical and 5× hybrid zoom. It watches the room, detects every participant and listens through a 16-microphone array — then frames the perfect shot, automatically. Try the live demo:</p>
       </div>
       <div class="ai-layout">
         <div class="ai-copy reveal">
@@ -262,15 +262,15 @@
           </div>
           <p class="ai-caption" id="aiCaption">The camera automatically adjusts its view based on how many people are in the room and where they’re sitting — so remote colleagues always see everyone, just like being there.</p>
           <ul class="ai-specs">
-            <li><b>50MP</b> AI camera with 2× optical zoom</li>
-            <li><b>5×</b> hybrid zoom keeps back-row faces sharp</li>
-            <li><b>16-mic</b> array · 15m pick-up · AI noise cancellation</li>
-            <li><b>Audio Fence</b> keeps outside distractions out</li>
+            <li data-edit="ai-spec1"><b>50MP</b> AI camera with 2× optical zoom</li>
+            <li data-edit="ai-spec2"><b>5×</b> hybrid zoom keeps back-row faces sharp</li>
+            <li data-edit="ai-spec3"><b>16-mic</b> array · 15m pick-up · AI noise cancellation</li>
+            <li data-edit="ai-spec4"><b>Audio Fence</b> keeps outside distractions out</li>
           </ul>
           <div class="ai-steps">
-            <div><span>1</span><b>Detect</b><p>Every face recognised across the room</p></div>
-            <div><span>2</span><b>Listen</b><p>The mic array pinpoints who is speaking</p></div>
-            <div><span>3</span><b>Frame</b><p>The view glides to the perfect shot</p></div>
+            <div><span>1</span><b data-edit="ai-step1-title">Detect</b><p data-edit="ai-step1-text">Every face recognised across the room</p></div>
+            <div><span>2</span><b data-edit="ai-step2-title">Listen</b><p data-edit="ai-step2-text">The mic array pinpoints who is speaking</p></div>
+            <div><span>3</span><b data-edit="ai-step3-title">Frame</b><p data-edit="ai-step3-text">The view glides to the perfect shot</p></div>
           </div>
         </div>
         <div class="ai-stage-wrap reveal">
@@ -281,7 +281,7 @@
               <span class="hud-cam">50MP · 2× optical · 5× hybrid</span>
             </div>
             <div class="ai-room" id="aiRoom">
-              <div class="ai-scene"><img src="assets/ai-room.jpg" alt="XBoard V7 AI camera view — five participants seated in a meeting room"></div>
+              <div class="ai-scene"><img src="assets/ai-room.jpg" alt="XBoard V7 AI camera view — five participants seated in a meeting room" data-img="ai-room-photo"></div>
               <div id="aiPeople"></div>
               <div class="ai-eq on" id="aiEq"><i></i><i></i><i></i><i></i></div>
               <div class="voice-ring" id="voiceRing"><i></i><i></i><i></i></div>
@@ -296,7 +296,7 @@
               <span class="cam-led"></span>
             </div>
           </div>
-          <p class="ai-footnote">Simulated demonstration of XBoard V7 AI camera behaviour.</p>
+          <p class="ai-footnote" data-edit="ai-footnote">Simulated demonstration of XBoard V7 AI camera behaviour.</p>
         </div>
       </div>
     </div>
@@ -306,8 +306,8 @@
   <section class="section" id="products">
     <div class="wrap">
       <div class="section-head reveal">
-        <span class="eyebrow">Product Catalogue</span>
-        <h2>Find your perfect board size</h2>
+        <span class="eyebrow" data-edit="products-eyebrow">Product Catalogue</span>
+        <h2 data-edit="products-title">Find your perfect board size</h2>
         <p id="catalogueCount">Loading catalogue…</p>
       </div>
 
@@ -335,7 +335,7 @@
         <a class="btn btn-wa wa-generic" href="#" target="_blank" rel="noopener">Ask on WhatsApp</a>
       </div>
 
-      <p class="price-note reveal">Tap <b>Enquire</b> on any model and we’ll reply on WhatsApp with a quotation, stock status and delivery timeline tailored to your school or organisation.</p>
+      <p class="price-note reveal" data-edit="catalogue-note">Tap <b>Enquire</b> on any model and we’ll reply on WhatsApp with a quotation, stock status and delivery timeline tailored to your school or organisation.</p>
     </div>
   </section>
 
@@ -343,15 +343,15 @@
   <section class="section" id="how">
     <div class="wrap">
       <div class="section-head reveal">
-        <span class="eyebrow">How to Enquire</span>
-        <h2>Get a quotation in 3 easy steps</h2>
+        <span class="eyebrow" data-edit="how-eyebrow">How to Enquire</span>
+        <h2 data-edit="how-title">Get a quotation in 3 easy steps</h2>
       </div>
       <div class="steps">
-        <div class="step reveal"><span class="step-num">01</span><h3>Browse the catalogue</h3><p>Pick the size that fits your room — from 55″ for huddle spaces up to 98″ for halls. Tap a card to see full specs.</p></div>
+        <div class="step reveal"><span class="step-num">01</span><h3 data-edit="how-step1-title">Browse the catalogue</h3><p data-edit="how-step1-text">Pick the size that fits your room — from 55″ for huddle spaces up to 98″ for halls. Tap a card to see full specs.</p></div>
         <div class="step-arrow" aria-hidden="true">→</div>
-        <div class="step reveal"><span class="step-num">02</span><h3>Tap “Enquire”</h3><p>Your message is pre-filled with the model you chose. Just add your name and quantity — no forms to wrestle with.</p></div>
+        <div class="step reveal"><span class="step-num">02</span><h3 data-edit="how-step2-title">Tap “Enquire”</h3><p data-edit="how-step2-text">Your message is pre-filled with the model you chose. Just add your name and quantity — no forms to wrestle with.</p></div>
         <div class="step-arrow" aria-hidden="true">→</div>
-        <div class="step reveal"><span class="step-num">03</span><h3>Receive your quotation</h3><p>We reply on WhatsApp with the best price, stock status and delivery timeline — typically within a few hours.</p></div>
+        <div class="step reveal"><span class="step-num">03</span><h3 data-edit="how-step3-title">Receive your quotation</h3><p data-edit="how-step3-text">We reply on WhatsApp with the best price, stock status and delivery timeline — typically within a few hours.</p></div>
       </div>
     </div>
   </section>
@@ -360,16 +360,16 @@
   <section class="section" id="faq">
     <div class="wrap narrow">
       <div class="section-head reveal">
-        <span class="eyebrow">FAQ</span>
-        <h2>Questions? Answered.</h2>
+        <span class="eyebrow" data-edit="faq-eyebrow">FAQ</span>
+        <h2 data-edit="faq-title">Questions? Answered.</h2>
       </div>
       <div class="faq-list">
-        <details class="faq reveal"><summary>What size board do I need?<span class="faq-icon">+</span></summary><p>Classrooms pair beautifully with the E3 Series (65″, 75″ or 86″). For meeting rooms, pick the XBoard V7 by room size — 55″ for huddles, 65″–75″ for medium rooms, 86″ for spaces up to 20 people. WhatsApp us your room size and we’ll confirm the best fit.</p></details>
-        <details class="faq reveal"><summary>Is installation included?<span class="faq-icon">+</span></summary><p>Wall-mount brackets are included with Pro / Max boards. Professional installation is available across the Klang Valley and can be arranged nationwide — just mention it in your WhatsApp enquiry. The EduBundle includes installation and a mobile stand.</p></details>
-        <details class="faq reveal"><summary>Can I connect my laptop, iPad or phone?<span class="faq-icon">+</span></summary><p>Yes. Use HDMI or USB-C for a wired connection (with touch-back and charging), or cast wirelessly via AirPlay / Miracast. Up to four screens can be shown at once.</p></details>
-        <details class="faq reveal"><summary>What warranty do I get?<span class="faq-icon">+</span></summary><p>All ARK boards include a 3-year on-site warranty covering parts and labour, plus lifetime phone/WhatsApp support for setup questions.</p></details>
-        <details class="faq reveal"><summary>How fast is delivery?<span class="faq-icon">+</span></summary><p>Popular sizes are normally in stock and deliver within 3–7 working days in Peninsular Malaysia. For bulk or school orders, message us for a tailored timeline and project pricing.</p></details>
-        <details class="faq reveal"><summary>Can I see a demo first?<span class="faq-icon">+</span></summary><p>Absolutely — WhatsApp us to arrange a showroom demo or an on-site demo at your school/office, subject to availability in your area.</p></details>
+        <details class="faq reveal"><summary data-edit="faq1-q">What size board do I need?<span class="faq-icon">+</span></summary><p data-edit="faq1-a">Classrooms pair beautifully with the E3 Series (65″, 75″ or 86″). For meeting rooms, pick the XBoard V7 by room size — 55″ for huddles, 65″–75″ for medium rooms, 86″ for spaces up to 20 people. WhatsApp us your room size and we’ll confirm the best fit.</p></details>
+        <details class="faq reveal"><summary data-edit="faq2-q">Is installation included?<span class="faq-icon">+</span></summary><p data-edit="faq2-a">Wall-mount brackets are included with Pro / Max boards. Professional installation is available across the Klang Valley and can be arranged nationwide — just mention it in your WhatsApp enquiry. The EduBundle includes installation and a mobile stand.</p></details>
+        <details class="faq reveal"><summary data-edit="faq3-q">Can I connect my laptop, iPad or phone?<span class="faq-icon">+</span></summary><p data-edit="faq3-a">Yes. Use HDMI or USB-C for a wired connection (with touch-back and charging), or cast wirelessly via AirPlay / Miracast. Up to four screens can be shown at once.</p></details>
+        <details class="faq reveal"><summary data-edit="faq4-q">What warranty do I get?<span class="faq-icon">+</span></summary><p data-edit="faq4-a">All ARK boards include a 3-year on-site warranty covering parts and labour, plus lifetime phone/WhatsApp support for setup questions.</p></details>
+        <details class="faq reveal"><summary data-edit="faq5-q">How fast is delivery?<span class="faq-icon">+</span></summary><p data-edit="faq5-a">Popular sizes are normally in stock and deliver within 3–7 working days in Peninsular Malaysia. For bulk or school orders, message us for a tailored timeline and project pricing.</p></details>
+        <details class="faq reveal"><summary data-edit="faq6-q">Can I see a demo first?<span class="faq-icon">+</span></summary><p data-edit="faq6-a">Absolutely — WhatsApp us to arrange a showroom demo or an on-site demo at your school/office, subject to availability in your area.</p></details>
       </div>
     </div>
   </section>
@@ -378,8 +378,8 @@
   <section class="section cta-sec" id="contact">
     <div class="wrap">
       <div class="cta-card reveal">
-        <h2>Ready to upgrade your classroom or meeting room?</h2>
-        <p>Message us on WhatsApp for the latest catalogue, promotional pricing and availability. We usually reply within a few hours.</p>
+        <h2 data-edit="cta-title">Ready to upgrade your classroom or meeting room?</h2>
+        <p data-edit="cta-text">Message us on WhatsApp for the latest catalogue, promotional pricing and availability. We usually reply within a few hours.</p>
         <div class="cta-actions">
           <a class="btn btn-wa btn-lg wa-generic" href="#" target="_blank" rel="noopener">Chat on WhatsApp — <span data-bind="phoneDisplay">+60 12-351 0815</span></a>
           <a class="btn btn-ghost btn-lg" href="#products">Back to Catalogue</a>
@@ -398,7 +398,7 @@
 <footer class="footer">
   <div class="wrap footer-inner">
     <div class="brand"><span class="brand-mark">A</span><span class="brand-text" data-bind="businessName">ARK Interactive Board</span></div>
-    <p>MAXHUB E3 &amp; XBoard V7 Series displays for schools, training centres &amp; modern workplaces.</p>
+    <p data-edit="footer-text">MAXHUB E3 &amp; XBoard V7 Series displays for schools, training centres &amp; modern workplaces.</p>
     <div class="footer-links">
       <a href="#features">Features</a><a href="#products">Catalogue</a><a href="#faq">FAQ</a>
       <a href="#" class="wa-generic" target="_blank" rel="noopener">WhatsApp</a>
@@ -418,6 +418,20 @@
 </a>
 
 <!-- ============ PRODUCT MODAL ============ -->
+<!-- Website Builder toolbar (owner only, appears after login) -->
+<div id="builderBar" class="builder-bar manage-only hidden">
+  <span class="builder-logo">🛠 Website Builder</span>
+  <button type="button" id="builderToggle" class="builder-btn primary">✏️ Edit Page</button>
+  <button type="button" id="builderBold" class="builder-btn fmt" title="Bold selected text">B</button>
+  <button type="button" id="builderItalic" class="builder-btn fmt" title="Italic selected text"><i>I</i></button>
+  <button type="button" id="builderAddProduct" class="builder-btn">+ Product</button>
+  <button type="button" id="builderManage" class="builder-btn">☰ Manage</button>
+  <span id="builderStatus" class="builder-status">Not editing</span>
+  <button type="button" id="builderReset" class="builder-btn danger" title="Restore original page texts, pictures and layout">Reset page</button>
+</div>
+<div id="builderHint" class="builder-hint hidden">Click any text to type · Drag <b>⠿</b> handles to reorder sections &amp; products · Click a picture to replace it · <span class="bh-done">Done ✓</span></div>
+<input type="file" id="builderFileInput" accept="image/*" class="hidden" />
+
 <div class="overlay hidden" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <button class="modal-close" data-close-modal aria-label="Close">&times;</button>
@@ -450,9 +464,10 @@
 <div class="scrim hidden" id="manageScrim"></div>
 <aside class="drawer" id="manageDrawer" aria-label="Manage catalogue">
   <div class="drawer-head">
-    <div><h3>Manage Website</h3><p>Add, edit or remove products &amp; update your business info. Changes save instantly in this browser.</p></div>
+    <div><h3>Manage Website</h3><p>Add products with pictures, drag to reorder — or open the visual builder and click any text on the page to edit it.</p></div>
     <button class="modal-close static" id="closeManage" aria-label="Close manage panel">&times;</button>
   </div>
+  <button type="button" class="btn btn-primary builder-launch" id="openBuilderBtn">🎨 Open Visual Website Builder</button>
   <div class="drawer-tabs">
     <button class="dtab active" data-dtab="products" type="button">Products</button>
     <button class="dtab" data-dtab="settings" type="button">Site Info</button>
@@ -478,6 +493,14 @@
           </label>
         </div>
         <label>Badge (optional)<input id="pf-badge" placeholder="e.g. AI Camera" /></label>
+        <label>Product picture
+          <span class="img-drop" id="pf-drop">
+            <img id="pf-preview" class="hidden" alt="Product picture preview">
+            <span id="pf-dropText">🖼 <b>Drop a picture here</b>, or click to browse<br><small>JPG/PNG — auto-resized &amp; saved with the product</small></span>
+          </span>
+          <input type="file" id="pf-file" accept="image/*" class="hidden">
+        </label>
+        <label>…or picture URL<input id="pf-image" placeholder="https://… or assets/products/my-board.jpg"></label>
         <div class="form-row">
           <label>Resolution<input id="pf-resolution" value="4K UHD (3840 × 2160)" /></label>
           <label>Touch points<input id="pf-touch" value="20-point touch" /></label>
@@ -568,7 +591,7 @@
 
 <div class="toast hidden" id="toast" role="status"></div>
 
-<script src="js/data-v4.js?v=20261233"></script>
-<script src="js/app-v4.js?v=20261233"></script>
+<script src="js/data-v4.js?v=20261234"></script>
+<script src="js/app-v4.js?v=20261234"></script>
 </body>
 </html>
