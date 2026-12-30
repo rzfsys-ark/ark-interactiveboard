@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rzfsys-ark.github.io/ark-interactiveboard/sitemap.xml
