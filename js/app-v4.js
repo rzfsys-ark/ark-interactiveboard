@@ -48,6 +48,58 @@
     try { if (on) localStorage.setItem(SESSION_KEY, "1"); else localStorage.removeItem(SESSION_KEY); } catch (e) { /* ignore */ }
     applyOwnerVisibility();
   }
+  var TOKEN_KEY = "ark-backend-token-v1";
+  var backendMode = false;
+  var backendToken = "";
+  try { backendToken = localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { backendToken = ""; }
+  function apiFetch(apiPath, options) {
+    options = options || {};
+    var headers = { "Content-Type": "application/json" };
+    if (options.auth !== false && backendToken) headers["Authorization"] = "Bearer " + backendToken;
+    return fetch(apiPath, {
+      method: options.method || "GET",
+      headers: headers,
+      body: options.body ? JSON.stringify(options.body) : undefined
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    }).catch(function () { return { ok: false, status: 0, data: {} }; });
+  }
+  function refreshFromBackend() {
+    if (!backendMode) return;
+    Promise.all([
+      apiFetch("/api/products", { auth: false }),
+      apiFetch("/api/settings", { auth: false })
+    ]).then(function (results) {
+      var prodRes = results[0], setRes = results[1];
+      if (prodRes.ok && prodRes.data && Array.isArray(prodRes.data.products)) {
+        state.products = prodRes.data.products;
+      }
+      if (setRes.ok && setRes.data && setRes.data.settings) {
+        var hash = state.settings.ownerPasswordHash;
+        state.settings = setRes.data.settings;
+        if (hash) state.settings.ownerPasswordHash = hash;
+      }
+      save();
+      applySettings();
+      renderProducts();
+      if ($("manageDrawer").classList.contains("open")) renderManageList();
+    });
+  }
+  function loadBackendData() {
+    apiFetch("/api/health", { auth: false }).then(function (res) {
+      if (!res.ok) return; // static hosting (e.g. GitHub Pages) — local mode stays in charge
+      backendMode = true;
+      refreshFromBackend();
+    });
+  }
+  function syncToBackend(apiPath, method, body) {
+    if (!backendMode || !backendToken) return;
+    apiFetch(apiPath, { method: method, body: body }).then(function (res) {
+      if (res.ok) refreshFromBackend();
+    });
+  }
   function openLogin() {
     $("loginModal").classList.remove("hidden");
     $("loginError").classList.add("hidden");
@@ -61,6 +113,9 @@
     document.body.style.overflow = "";
   }
   function logoutOwner() {
+    if (backendMode && backendToken) apiFetch("/api/logout", { method: "POST", body: {} });
+    backendToken = "";
+    try { localStorage.removeItem(TOKEN_KEY); } catch (e) { /* ignore */ }
     setOwner(false);
     closeManage();
     toast("Logged out — Manage is now hidden from everyone.");
@@ -286,6 +341,12 @@
     var qty = parseInt($("enqQty").value, 10) || 1;
     if (qty > 1) msg += "\n\nQuantity: " + qty + " unit(s)";
     if (name) msg += "\nName: " + name;
+    if (backendMode) {
+      apiFetch("/api/enquiries", {
+        method: "POST", auth: false,
+        body: { name: name, quantity: qty, product: currentProduct ? currentProduct.name : "", message: $("enqMsg").value.trim() || msg }
+      });
+    }
     window.open(waLink(msg), "_blank", "noopener");
   });
 
@@ -350,6 +411,7 @@
         if (p && confirm('Delete "' + p.name + '" from the catalogue?')) {
           state.products = state.products.filter(function (x) { return x.id !== id; });
           save(); renderProducts(); renderManageList(); resetProductForm();
+          syncToBackend("/api/products/" + encodeURIComponent(id), "DELETE", null);
           toast("Product deleted.");
         }
       });
@@ -418,6 +480,8 @@
     if (idx >= 0) { state.products[idx] = data; toast("Product updated ✓"); }
     else { state.products.push(data); toast("Product added to catalogue ✓"); }
     save(); renderProducts(); renderManageList(); resetProductForm();
+    if (idx >= 0) syncToBackend("/api/products/" + encodeURIComponent(data.id), "PUT", data);
+    else syncToBackend("/api/products", "POST", data);
   });
 
   $("settingsForm").addEventListener("submit", function (e) {
@@ -433,6 +497,11 @@
       state.settings[k] = $("sf-" + k).value.trim();
     });
     save(); applySettings(); renderProducts();
+    if (backendMode && backendToken) {
+      var pubSettings = clone(state.settings);
+      delete pubSettings.ownerPasswordHash;
+      syncToBackend("/api/settings", "PUT", pubSettings);
+    }
     toast("Site info saved ✓");
   });
 
@@ -470,6 +539,7 @@
     if (confirm("Reset the whole website to the original defaults? Your added products will be removed.")) {
       state = clone(defaults);
       save(); setOwner(false);
+      syncToBackend("/api/reset", "POST", {});
       applySettings(); renderProducts(); renderManageList(); resetProductForm();
       toast("Website reset to defaults ✓");
     }
@@ -483,13 +553,8 @@
   if ($("logoutBtn")) $("logoutBtn").addEventListener("click", logoutOwner);
   $("loginForm").addEventListener("submit", function (e) {
     e.preventDefault();
-    var expected = state.settings.ownerPasswordHash || (defaults.settings && defaults.settings.ownerPasswordHash) || "";
-    if (hashPw($("loginPw").value) === expected) {
-      setOwner(true);
-      closeLogin();
-      toast("Welcome back 👋 Manage is unlocked.");
-      setTimeout(openManage, 180);
-    } else {
+    var pw = $("loginPw").value;
+    function failLogin() {
       $("loginError").classList.remove("hidden");
       var panel = $("loginPanel");
       panel.classList.remove("shake");
@@ -497,6 +562,32 @@
       panel.classList.add("shake");
       $("loginPw").value = "";
       $("loginPw").focus();
+    }
+    function succeedLogin() {
+      setOwner(true);
+      closeLogin();
+      toast("Welcome back 👋 Manage is unlocked.");
+      setTimeout(openManage, 180);
+    }
+    function checkLocal() {
+      var expected = state.settings.ownerPasswordHash || (defaults.settings && defaults.settings.ownerPasswordHash) || "";
+      if (hashPw(pw) === expected) succeedLogin(); else failLogin();
+    }
+    if (backendMode) {
+      apiFetch("/api/login", { method: "POST", auth: false, body: { password: pw } }).then(function (res) {
+        if (res.ok && res.data && res.data.token) {
+          backendToken = res.data.token;
+          try { localStorage.setItem(TOKEN_KEY, backendToken); } catch (err) { /* ignore */ }
+          succeedLogin();
+          refreshFromBackend();
+        } else if (res.status === 401 || res.status === 429) {
+          failLogin();
+        } else {
+          checkLocal(); // backend unreachable — static login fallback
+        }
+      });
+    } else {
+      checkLocal();
     }
   });
 
@@ -814,5 +905,6 @@
   applyOwnerVisibility();
   renderProducts();
   resetProductForm();
+  if (window.fetch) loadBackendData();
   if (window.location.hash === "#owner") setTimeout(openLogin, 400);
 })();

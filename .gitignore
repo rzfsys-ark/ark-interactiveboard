@@ -1,0 +1,6 @@
+# Backend runtime data (generated on first run — contains enquiry leads)
+backend/data.json
+backend/data.json.tmp
+
+# Dependencies
+node_modules/

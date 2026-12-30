@@ -1,0 +1,13 @@
+{
+  "name": "ark-interactiveboard-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend API + static server for the ARK Interactive Board website (zero dependencies).",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

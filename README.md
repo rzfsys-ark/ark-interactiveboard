@@ -72,3 +72,35 @@ Edit values there and commit — that's the source of truth for a fresh deploy.
 | `css/main-v4.css` | All styling & animations |
 | `js/data-v4.js` | Default products & site settings (edit me!) |
 | `js/app-v4.js` | Rendering, filters, WhatsApp links, Manage panel |
+
+## SEO
+
+- Meta description, keywords, robots, canonical URL, Open Graph + Twitter cards (hero image) are in `index.html`.
+- Structured data (JSON-LD): LocalBusiness, product ItemList and FAQPage schema in the `<head>`.
+- `robots.txt` + `sitemap.xml` sit at the repo root (served by both GitHub Pages and the backend).
+- If you move the site to your own domain, update the canonical/OG URLs and the sitemap/robots links to that domain.
+
+## Backend (optional, recommended for live data)
+
+`backend/server.js` is a zero-dependency Node.js server (>=18) that serves this
+website **and** an API, so owner edits in Manage apply to *all* visitors
+instead of only the editing browser, and WhatsApp form enquiries are also
+saved as leads on the server.
+
+```bash
+PORT=4747 OWNER_PASSWORD=your-strong-password node backend/server.js
+# open http://localhost:4747
+```
+
+Endpoints: `GET /api/health`, `GET /api/products`, `GET /api/settings`,
+`POST /api/enquiries`, `POST /api/login` (owner token),
+`POST|PUT|DELETE /api/products` (auth), `PUT /api/settings` (auth),
+`GET /api/enquiries` (auth), `POST /api/reset` (auth).
+
+- Data persists in `backend/data.json` (auto-created from `js/data-v4.js` defaults; git-ignored).
+- The front-end auto-detects the backend when served from the same origin and
+  falls back to static/local mode on GitHub Pages (which cannot run a server).
+- To run it permanently, deploy the repo to any Node host (Render, Railway,
+  Fly.io, a VPS…) with env vars `PORT` and a strong `OWNER_PASSWORD`;
+  import those same settings into Manage once, then point your domain at it
+  (and update the SEO canonical URLs).
